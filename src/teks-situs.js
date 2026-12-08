@@ -10,6 +10,7 @@
 import db, { semua } from './db.js';
 import { periksaCsrf } from './csrf.js';
 import { AWALAN_KUNCI } from './gambar-situs.js';
+import { KUNCI_TEMA } from './tema.js';
 
 // Kunci yang tempatnya di halaman Data Diri, bukan di sini.
 //
@@ -152,7 +153,7 @@ export async function ambilKelompok() {
   // teks berisi "uploads/6f2a…png" tanpa tahu artinya, dan salah ketik
   // sedikit saja membuat gambarnya hilang dari situs.
   const baris = (await semua('SELECT id, kunci, nilai FROM profil ORDER BY id')).filter(
-    (b) => !String(b.kunci).startsWith(AWALAN_KUNCI) && !String(b.kunci).startsWith('migrasi_') && !milikDataDiri(b.kunci)
+    (b) => !String(b.kunci).startsWith(AWALAN_KUNCI) && !String(b.kunci).startsWith('migrasi_') && !milikDataDiri(b.kunci) && b.kunci !== KUNCI_TEMA
   );
   const sudah = new Set();
   const hasil = [];
@@ -231,6 +232,8 @@ export function pasangTeksSitus(app, dep) {
       // formulir yang dikarang sendiri.
       if (kunci.startsWith(AWALAN_KUNCI)) continue;
       if (milikDataDiri(kunci)) continue;
+      // Tema dipilih di halaman Tema, yang memeriksa namanya dulu.
+      if (kunci === KUNCI_TEMA) continue;
       perubahan.push([kunci, String(isi == null ? '' : isi)]);
     }
 

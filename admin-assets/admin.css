@@ -4640,3 +4640,93 @@ tr.baris-bisa-buka:focus-visible {
     gap: 12px;
   }
 }
+
+/* ---------- Halaman Tema Situs ---------- */
+.tema-kisi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.tema-kartu {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  margin: 0;
+}
+
+.tema-aktif {
+  outline: 2px solid var(--aksen);
+  outline-offset: -2px;
+}
+
+/* Pratinjau kecil: halaman asli selebar 4x kartu, diperkecil 25%. */
+.tema-layar {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--latar);
+  border-bottom: 1px solid var(--garis);
+}
+
+.tema-layar iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 400%;
+  height: 400%;
+  border: 0;
+  transform: scale(0.25);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.tema-isi {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px 18px;
+  flex: 1;
+}
+
+.tema-judul {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tema-judul h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.tema-keterangan {
+  margin: 0;
+  color: var(--redup);
+  font-size: 13.5px;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.tema-warna {
+  display: flex;
+  gap: 6px;
+}
+
+.tema-warna span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--garis);
+}
+
+.tema-tombol {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.tema-tombol form {
+  margin: 0;
+}

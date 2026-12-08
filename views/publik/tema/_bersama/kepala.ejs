@@ -1,0 +1,20 @@
+<%# Isi <head> yang sama untuk semua tema baru: meta, favicon, font
+    lokal, ikon layanan, gaya bersama, lalu gaya tema itu sendiri.
+    Tema boleh menambah <link> lain setelah include ini. %>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nadhiful's Portfolio</title>
+  <meta name="description" content="<%= situs.deskripsi %>">
+  <meta name="keywords" content="Nadhiful, Portfolio, Graphic Designer, UI/UX Designer, Creative Design">
+  <meta property="og:title" content="Nadhiful's Portfolio">
+  <meta property="og:description" content="<%= situs.deskripsi %>">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="<%= situs.gambar.about %>">
+  <% if (situs.gambar.favicon) { %><link rel="icon" href="<%= situs.gambar.favicon %>"><% } %>
+  <% if (situs.gambar.apple) { %><link rel="apple-touch-icon" href="<%= situs.gambar.apple %>"><% } %>
+  <% if (tema.pratinjau) { %><meta name="robots" content="noindex"><% } %>
+  <link rel="stylesheet" href="<%= aset('font/font.css') %>">
+  <link rel="stylesheet" href="/assets/vendor/boxicons/css/boxicons.min.css">
+  <link rel="stylesheet" href="<%= aset('bersama.css') %>">
+  <link rel="stylesheet" href="<%= aset(tema.kunci + '/gaya.css') %>">
+  <script src="<%= aset('bersama.js') %>" defer></script>

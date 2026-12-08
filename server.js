@@ -28,6 +28,7 @@ import {
 } from './src/unggah.js';
 import { pasangSumberAdmin, pasangRuteTampil } from './src/sumber-admin.js';
 import { pasangTeksSitus } from './src/teks-situs.js';
+import { pasangTema, temaUntuk, tampilanTema, infoTema, bentukSitus, asetTema, polos } from './src/tema.js';
 import { pasangPesanMasuk, ambilPesanLonceng } from './src/pesan-masuk.js';
 import { ambilDashboard } from './src/dashboard.js';
 import { tanggalIndonesia, sekarangUntukDb } from './src/tanggal.js';
@@ -251,7 +252,7 @@ app.use('/uploads', express.static(FOLDER_UNGGAH, { maxAge: '1y' }));
 
 // Situs portofolio. Tidak butuh login: ini halaman yang dilihat
 // pengunjung. Seluruh isinya dibaca dari database saat diminta.
-app.get('/', async (req, res) => {
+app.get('/', async (req, res, next) => {
   const data = await ambilPublik();
 
   // Token CSRF untuk formulir kontak. Pengunjung tidak pernah login,
@@ -272,8 +273,21 @@ app.get('/', async (req, res) => {
   const kilat = req.session.kontak;
   if (kilat) delete req.session.kontak;
 
-  res.render('publik/index', {
+  // Tema tampilan: yang dipilih di panel admin, atau tema lain yang
+  // sedang dipratinjau admin lewat ?pratinjau=<kunci>.
+  const tema = await temaUntuk(req);
+
+  // Pratinjau tidak boleh tersimpan di cache peramban atau CDN,
+  // supaya pengunjung biasa tidak pernah mendapat tema yang belum
+  // dipilih.
+  if (tema.pratinjau) res.set('Cache-Control', 'no-store');
+
+  const isi = {
     ...data,
+    tema: { ...infoTema(tema.kunci), pratinjau: tema.pratinjau },
+    situs: bentukSitus(data),
+    aset: asetTema,
+    polos,
     alamatGambar,
     alamatVideo,
     posterVideo,
@@ -281,6 +295,16 @@ app.get('/', async (req, res) => {
     footerHtml: footerHtml(data.teks),
     csrf,
     kontak: bentukKontak(kilat),
+  };
+
+  // Kalau tema baru gagal dirender (berkasnya hilang, data aneh),
+  // pengunjung tetap mendapat situs dengan tampilan klasik, bukan
+  // halaman kesalahan. Kesalahannya dicatat supaya bisa diperbaiki.
+  res.render(tampilanTema(tema.kunci), isi, (err, html) => {
+    if (!err) return res.send(html);
+    if (tampilanTema(tema.kunci) === tampilanTema('klasik')) return next(err);
+    console.error('Tema "' + tema.kunci + '" gagal dirender, memakai tampilan klasik:', err);
+    return res.render(tampilanTema('klasik'), isi);
   });
 });
 
@@ -328,6 +352,7 @@ const MENU_SAMPING = [
   { kunci: 'data_diri', label: 'Data Diri', ikon: 'bx-user', tautan: '/admin/data-diri' },
   { kunci: 'teks', label: 'Teks Situs', ikon: 'bx-text', tautan: '/admin/teks' },
   { kunci: 'gambar_situs', label: 'Gambar Situs', ikon: 'bx-image', tautan: '/admin/gambar-situs' },
+  { kunci: 'tema', label: 'Tema Situs', ikon: 'bx-brush', tautan: '/admin/tema' },
   { kunci: 'pesan', label: 'Pesan Masuk', ikon: 'bx-envelope', tautan: '/admin/pesan' },
 ];
 
@@ -1081,6 +1106,7 @@ pasangSumberAdmin(app, { halaman, wajibLogin });
 // Dua halaman berikut tidak memakai mesin itu; alasannya ditulis di
 // bagian atas masing-masing modul.
 pasangTeksSitus(app, { halaman, wajibLogin });
+pasangTema(app, { halaman, wajibLogin });
 pasangPesanMasuk(app, { halaman, wajibLogin });
 pasangGambarSitus(app, { halaman, wajibLogin });
 

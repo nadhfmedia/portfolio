@@ -22,7 +22,7 @@ export const TEMA_BAWAAN = 'klasik';
 // Naikkan setiap kali CSS/JS tema diubah. Berkas di /assets-publik
 // disimpan peramban setahun penuh (lihat vercel.json), jadi tanpa
 // penanda versi pengunjung lama tetap melihat gaya yang usang.
-export const VERSI_ASET_TEMA = '2';
+export const VERSI_ASET_TEMA = '3';
 
 // Urutan di sini adalah urutan kartu di halaman admin.
 // warna: tiga warna contoh untuk kartu di panel (latar, aksen, teks).
@@ -145,6 +145,36 @@ function kecilkan(url) {
   return t.replace('/upload/', '/upload/c_fill,w_160,h_120/');
 }
 
+// Gambar karya lama yang disimpan di assets/img/portfolio/ punya salinan
+// kecil di subfolder w1000/ dan w480/ (lebar maksimal 1000 dan 480 px).
+// Kalau menambah gambar lama baru di folder itu, buat juga salinannya.
+// Dicocokkan tanpa membedakan huruf besar/kecil (data lama ada yang
+// menulis "furnitur.jpg" untuk berkas "Furnitur.jpg"; server Linux
+// membedakannya).
+const GAMBAR_LOKAL_KECIL = new Map([
+  'Furnitur.jpg', 'flat1.jpg', 'flat2.jpg', 'flat3.jpg', 'flyer1.jpg', 'flyer2.jpg',
+  'flyer2x.jpg', 'flyer3.jpg', 'flyer4.jpg', 'flyer5.jpg', 'flyer6.jpg', 'flyer7.jpg',
+  'flyerw2.jpg', 'logo1.jpg', 'typography.jpg', 'ui1.jpg', 'ui2.jpg', 'ui3.jpg', 'ui4.jpg',
+  'ui5.jpg', 'ui6.jpg', 'vector1.jpg', 'vector2.jpg', 'vector3.jpg', 'vector31.jpg',
+].map((n) => [n.toLowerCase(), n]));
+const FOLDER_LOKAL = '/assets/img/portfolio/';
+
+// Batasi lebar gambar sampul (tidak pernah diperbesar). Kartu dan kisi
+// karya tampil jauh lebih kecil dari berkas aslinya (ada yang 5000px);
+// memuat berkas asli membuat halaman berat, terutama di ponsel.
+// lebar: 1000 atau 480. Sampul video sudah berukuran 900px, jadi dari
+// Cloudinary hanya alamat /image/upload/ yang diubah.
+function batasiLebar(url, lebar) {
+  const t = String(url || '');
+  if (t.startsWith(FOLDER_LOKAL)) {
+    const nama = t.slice(FOLDER_LOKAL.length);
+    const asli = GAMBAR_LOKAL_KECIL.get(nama.toLowerCase());
+    return asli ? FOLDER_LOKAL + 'w' + lebar + '/' + asli : t;
+  }
+  if (!t.includes('res.cloudinary.com') || !t.includes('/image/upload/')) return t;
+  return t.replace('/image/upload/', '/image/upload/c_limit,w_' + lebar + '/');
+}
+
 function urlGambarSitus(g) {
   return g && g.jalur ? alamatGambar(g.jalur) : '';
 }
@@ -200,7 +230,9 @@ export function bentukSitus(data) {
       video,
       // Gambar yang tampil di kisi. Untuk video: sampul buatan admin,
       // atau bingkai pertama videonya.
-      sampul: video ? posterVideo(k.gambar, k.video) : gambar,
+      sampul: batasiLebar(video ? posterVideo(k.gambar, k.video) : gambar, 1000),
+      // Versi lebih kecil untuk kartu kecil (mis. cincin orbit tema 3D).
+      kecil: batasiLebar(video ? posterVideo(k.gambar, k.video) : gambar, 480),
       // Versi kecil untuk deretan mini di kotak lampu. Gambar di
       // Cloudinary diperkecil di sana; berkas lokal dipakai apa adanya.
       mini: kecilkan(video ? posterVideo(k.gambar, k.video) : gambar),

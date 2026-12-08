@@ -271,3 +271,18 @@ main, .kaki { position: relative; z-index: 1; }
 /* Coverflow dan kartu miring melebar ke samping: potong di tepi
    bagian supaya halaman tidak bisa digeser ke kanan di ponsel. */
 #portfolio, .hero { overflow-x: clip; }
+
+/* Ponsel dan layar sentuh: kaca buram (backdrop-filter) di atas latar
+   3D yang terus bergerak harus dihitung ulang setiap bingkai dan sangat
+   memberatkan GPU ponsel. Ganti dengan latar padat; pantulan coverflow
+   juga dimatikan. */
+@media (max-width: 720px), (pointer: coarse) {
+  .kepala, .tombol-garis, .lencana, .saring, .cip, .ajakan {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .kepala { background: #11111bf2; }
+  .tombol-garis, .lencana, .saring { background: #11111bf0; }
+  .cip, .ajakan { background: #11111bf5; }
+  .pita-3d .karya { -webkit-box-reflect: none; box-shadow: 0 30px 40px -24px #000; }
+}

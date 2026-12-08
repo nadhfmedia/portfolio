@@ -8,6 +8,10 @@
 //   (html.dalam-bingkai): hanya satu bingkai yang digambar (latar statis),
 //   digambar ulang saat ukuran jendela berubah.
 // - Saat tab tersembunyi, putaran render berhenti.
+// - Mode ringan (ponsel, layar sentuh, atau prosesor kecil): bahan
+//   sederhana, bentuk lebih kasar, tanpa antialias, resolusi 1x, dan
+//   paling banyak 30 bingkai per detik. Kalau perangkat masih tersendat,
+//   resolusi diturunkan lagi, lalu latar dibekukan menjadi gambar diam.
 import * as THREE from '/assets-publik/tema/vendor/three/three.module.js';
 import { RoomEnvironment } from '/assets-publik/tema/vendor/three/RoomEnvironment.js';
 import { RoundedBoxGeometry } from '/assets-publik/tema/vendor/three/RoundedBoxGeometry.js';
@@ -36,17 +40,19 @@ function adaWebGL() {
 
 function mulai() {
   const hp = matchMedia('(max-width: 720px)').matches;
+  const ringan = hp || matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
   // "hidup" = boleh beranimasi terus. Kalau tidak, cukup gambar satu bingkai.
   const hidup = !matchMedia('(prefers-reduced-motion: reduce)').matches && !dalamBingkai();
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, powerPreference: hidup ? 'high-performance' : 'low-power' });
+    renderer = new THREE.WebGLRenderer({ canvas: kanvas, antialias: !ringan, alpha: true, powerPreference: hidup && !ringan ? 'high-performance' : 'low-power' });
   } catch (e) {
     akar.classList.add('tanpa-webgl');
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, hp ? 1.5 : 1.75));
+  let rasioPiksel = Math.min(window.devicePixelRatio || 1, ringan ? 1 : 1.75);
+  renderer.setPixelRatio(rasioPiksel);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
@@ -60,7 +66,14 @@ function mulai() {
   const TAN = Math.tan(THREE.MathUtils.degToRad(17.5));
 
   const aksen = getComputedStyle(akar).getPropertyValue('--aksen').trim() || '#7c5cff';
-  const bahan = {
+  // MeshPhysicalMaterial (clearcoat, iridescence) sangat berat untuk GPU
+  // ponsel; mode ringan memakai MeshStandardMaterial yang mirip tampilannya.
+  const bahan = ringan ? {
+    aksen: new THREE.MeshStandardMaterial({ color: aksen, metalness: 0.25, roughness: 0.22 }),
+    krom: new THREE.MeshStandardMaterial({ color: 0x1c1c28, metalness: 1, roughness: 0.2 }),
+    mutiara: new THREE.MeshStandardMaterial({ color: 0xe9e6ff, metalness: 0.45, roughness: 0.14 }),
+    putih: new THREE.MeshStandardMaterial({ color: 0xf2f1f7, roughness: 0.3 }),
+  } : {
     aksen: new THREE.MeshPhysicalMaterial({ color: aksen, metalness: 0.15, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.08, iridescence: 0.5 }),
     krom: new THREE.MeshPhysicalMaterial({ color: 0x1c1c28, metalness: 1, roughness: 0.18 }),
     mutiara: new THREE.MeshPhysicalMaterial({ color: 0xe9e6ff, metalness: 0.35, roughness: 0.12, iridescence: 1, iridescenceIOR: 1.6, iridescenceThicknessRange: [250, 900], clearcoat: 1 }),
@@ -68,16 +81,19 @@ function mulai() {
   };
 
   // [geometri, bahan, x (bagian dari setengah lebar layar), y, z, skala]
+  // Kehalusan bentuk: mode ringan memakai segmen lebih sedikit.
+  const h = ringan ? 0.5 : 1;
+  const seg = (n) => Math.max(6, Math.round(n * h));
   const BENTUK = [
-    [new THREE.TorusKnotGeometry(0.9, 0.32, 180, 24), 'aksen', 0.78, 1.6, -1, 1],
+    [new THREE.TorusKnotGeometry(0.9, 0.32, seg(180), seg(24)), 'aksen', 0.78, 1.6, -1, 1],
     [new THREE.IcosahedronGeometry(1.1, 0), 'krom', -0.82, 2.4, -3, 1],
-    [new THREE.SphereGeometry(1, 48, 48), 'mutiara', -0.6, -2.2, 1, 1.15],
-    [new RoundedBoxGeometry(1.5, 1.5, 1.5, 6, 0.28), 'putih', 0.9, -4.6, -4, 0.9],
-    [new THREE.TorusGeometry(0.95, 0.34, 32, 96), 'aksen', -0.88, -7.2, -2, 1],
+    [new THREE.SphereGeometry(1, seg(48), seg(48)), 'mutiara', -0.6, -2.2, 1, 1.15],
+    [new RoundedBoxGeometry(1.5, 1.5, 1.5, ringan ? 3 : 6, 0.28), 'putih', 0.9, -4.6, -4, 0.9],
+    [new THREE.TorusGeometry(0.95, 0.34, seg(32), seg(96)), 'aksen', -0.88, -7.2, -2, 1],
     [new THREE.OctahedronGeometry(1, 0), 'aksen', 0.7, -9.8, -5, 1.1],
-    [new THREE.CapsuleGeometry(0.5, 1.2, 12, 32), 'krom', -0.72, 7.6, -1.5, 1],
-    [new THREE.SphereGeometry(1, 48, 48), 'mutiara', 0.82, 5.2, -2.5, 1.4],
-    [new THREE.ConeGeometry(0.9, 1.6, 48), 'putih', -0.92, 10.2, -4.5, 1],
+    [new THREE.CapsuleGeometry(0.5, 1.2, seg(12), seg(32)), 'krom', -0.72, 7.6, -1.5, 1],
+    [new THREE.SphereGeometry(1, seg(48), seg(48)), 'mutiara', 0.82, 5.2, -2.5, 1.4],
+    [new THREE.ConeGeometry(0.9, 1.6, seg(48)), 'putih', -0.92, 10.2, -4.5, 1],
     [new THREE.DodecahedronGeometry(0.9, 0), 'aksen', 0.6, 9.4, 0, 0.8],
   ];
   const RENTANG = 24;
@@ -96,7 +112,7 @@ function mulai() {
   });
 
   // Bintik-bintik partikel di kejauhan
-  const jumlahTitik = hp ? 260 : 520;
+  const jumlahTitik = ringan ? 160 : 520;
   const posisi = new Float32Array(jumlahTitik * 3);
   for (let i = 0; i < jumlahTitik; i++) {
     posisi[i * 3] = (Math.random() - 0.5) * 40;
@@ -117,8 +133,16 @@ function mulai() {
   scene.add(lampuAksen, lampuBiru, matahari);
 
   let lebarSetengah = 1;
+  let lebarLalu = 0, tinggiLalu = 0;
   function ukur() {
     const l = window.innerWidth, t = window.innerHeight;
+    // Di ponsel, bilah alamat yang muncul/hilang saat menggulir mengubah
+    // tinggi jendela terus-menerus. Mengubah ukuran kanvas setiap kali itu
+    // terjadi membuat halaman tersendat, jadi perubahan tinggi kecil
+    // diabaikan (kanvas tetap memenuhi layar lewat CSS).
+    if (ringan && l === lebarLalu && Math.abs(t - tinggiLalu) < tinggiLalu * 0.25) return;
+    lebarLalu = l;
+    tinggiLalu = t;
     renderer.setSize(l, t, false);
     camera.aspect = l / t;
     camera.updateProjectionMatrix();
@@ -175,15 +199,43 @@ function mulai() {
     return;
   }
 
-  // Putaran render; berhenti saat tab tersembunyi.
-  let idPutaran = 0;
+  // Putaran render; berhenti saat tab tersembunyi. Mode ringan dibatasi
+  // 30 bingkai per detik dan memantau kelancarannya sendiri.
+  const JEDA_MIN = ringan ? 1000 / 30 - 2 : 0;
+  let idPutaran = 0, bingkaiLalu = 0, beku = false;
+  let rerata = 0, sampel = 0;
+  function pantau(selang) {
+    if (!ringan || selang > 250) return;   // jeda panjang = tab/gulir berhenti
+    rerata = sampel ? rerata * 0.9 + selang * 0.1 : selang;
+    sampel++;
+    if (sampel < 60 || rerata < 50) return;
+    // Masih di bawah sekitar 20 bingkai per detik.
+    if (rasioPiksel > 0.75) {
+      rasioPiksel = 0.75;
+      renderer.setPixelRatio(rasioPiksel);
+      lebarLalu = 0;
+      ukur();
+    } else {
+      beku = true;   // terlalu berat: jadikan latar diam
+    }
+    sampel = 0;
+  }
   function putaran(kini) {
-    gambar(kini);
+    if (kini - bingkaiLalu >= JEDA_MIN) {
+      if (bingkaiLalu) pantau(kini - bingkaiLalu);
+      bingkaiLalu = kini;
+      gambar(kini);
+    }
+    if (beku) {
+      idPutaran = 0;
+      return;
+    }
     idPutaran = requestAnimationFrame(putaran);
   }
   function jalankan() {
-    if (idPutaran || document.hidden) return;
+    if (idPutaran || document.hidden || beku) return;
     lalu = performance.now();
+    bingkaiLalu = 0;
     idPutaran = requestAnimationFrame(putaran);
   }
   function hentikan() {
@@ -194,7 +246,10 @@ function mulai() {
     if (document.hidden) hentikan();
     else jalankan();
   });
-  window.addEventListener('resize', ukur);
+  window.addEventListener('resize', () => {
+    ukur();
+    if (beku) gambarSekali();
+  });
 
   // Kalau konteks WebGL hilang (mis. GPU sibuk), berhenti dan tampilkan
   // latar statis; lanjutkan lagi saat konteks pulih.

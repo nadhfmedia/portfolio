@@ -22,7 +22,7 @@ export const TEMA_BAWAAN = 'klasik';
 // Naikkan setiap kali CSS/JS tema diubah. Berkas di /assets-publik
 // disimpan peramban setahun penuh (lihat vercel.json), jadi tanpa
 // penanda versi pengunjung lama tetap melihat gaya yang usang.
-export const VERSI_ASET_TEMA = '1';
+export const VERSI_ASET_TEMA = '2';
 
 // Urutan di sini adalah urutan kartu di halaman admin.
 // warna: tiga warna contoh untuk kartu di panel (latar, aksen, teks).

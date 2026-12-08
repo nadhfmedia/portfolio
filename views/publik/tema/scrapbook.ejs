@@ -112,7 +112,7 @@
           </div>
           <% } %>
         </div>
-        <div class="kisi-karya muncul" data-kisi-karya>
+        <div class="kisi-karya muncul" data-kisi-karya data-saring-sendiri>
           <% situs.karya.forEach(function (k, i) { var duaSelotip = i % 3 === 1; %>
           <a class="cetak<%= duaSelotip ? ' dua-selotip' : '' %>" href="<%= k.penuh %>" data-lampu="<%= i %>" data-kelas="<%= k.kelas %>" style="--r:<%= MIRING_KARYA[i % MIRING_KARYA.length] %>deg">
             <span class="selotip" aria-hidden="true"></span><% if (duaSelotip) { %><span class="selotip kanan" aria-hidden="true"></span><% } %>

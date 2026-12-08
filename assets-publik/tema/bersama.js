@@ -40,35 +40,113 @@
     window.addEventListener('scroll', cekGulir, { passive: true });
 
     // ---------- Menu ponsel ----------
+    // Saat dibuka, menu turun pelan dan tautannya muncul satu per satu
+    // (CSS memakai --urut). Saat ditutup, menu memudar dulu (kelas
+    // .menu-menutup) sebelum benar-benar disembunyikan.
     var tombolMenu = document.querySelector('[data-menu-tombol]');
+    var ikonMenu = tombolMenu ? tombolMenu.querySelector('use') : null;
+    var tundaTutupMenu = null;
+    var LAMA_TUTUP_MENU = 220;
+
+    function gantiIkonMenu(buka) {
+      if (!ikonMenu) return;
+      ikonMenu.setAttribute('href', buka ? '#i-tutup' : '#i-menu');
+      var svg = ikonMenu.parentNode;
+      svg.classList.remove('ikon-ganti');
+      void svg.getBoundingClientRect();
+      svg.classList.add('ikon-ganti');
+    }
+
     function aturMenu(buka) {
-      document.body.classList.toggle('menu-terbuka', buka);
-      if (tombolMenu) tombolMenu.setAttribute('aria-expanded', String(buka));
+      var badan = document.body;
+      var terbuka = badan.classList.contains('menu-terbuka') && !badan.classList.contains('menu-menutup');
+      if (buka === terbuka) return;
+      clearTimeout(tundaTutupMenu);
+      if (tombolMenu) {
+        tombolMenu.setAttribute('aria-expanded', String(buka));
+        tombolMenu.setAttribute('aria-label', buka ? 'Close menu' : 'Open menu');
+      }
+      gantiIkonMenu(buka);
+      if (buka) {
+        badan.classList.remove('menu-menutup');
+        badan.classList.add('menu-terbuka');
+        return;
+      }
+      if (hematGerak) {
+        badan.classList.remove('menu-terbuka');
+        return;
+      }
+      badan.classList.add('menu-menutup');
+      tundaTutupMenu = setTimeout(function () {
+        badan.classList.remove('menu-terbuka', 'menu-menutup');
+      }, LAMA_TUTUP_MENU);
     }
     if (tombolMenu) {
       tombolMenu.setAttribute('aria-expanded', 'false');
       tombolMenu.addEventListener('click', function () {
-        aturMenu(!document.body.classList.contains('menu-terbuka'));
+        var terbuka = document.body.classList.contains('menu-terbuka') &&
+          !document.body.classList.contains('menu-menutup');
+        aturMenu(!terbuka);
       });
     }
-    document.querySelectorAll('[data-menu] a').forEach(function (a) {
+    document.querySelectorAll('[data-menu] a').forEach(function (a, n) {
+      a.style.setProperty('--urut', String(n));
       a.addEventListener('click', function () { aturMenu(false); });
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') aturMenu(false);
     });
 
+    // ---------- Penanda menu aktif ----------
+    // Tautan menu untuk bagian yang sedang dibaca diberi
+    // aria-current="true"; tiap tema menatanya seperti saat disorot.
+    var tautanMenu = Array.prototype.slice.call(document.querySelectorAll('[data-menu] a[href^="#"]'));
+    var bagianMenu = tautanMenu.map(function (a) {
+      var id = a.getAttribute('href').slice(1);
+      return id ? document.getElementById(id) : null;
+    });
+    if (tautanMenu.length && 'IntersectionObserver' in window) {
+      var tandai = function (bagian) {
+        tautanMenu.forEach(function (a, n) {
+          if (bagianMenu[n] === bagian) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      };
+      var pengamatMenu = new IntersectionObserver(function (isi) {
+        isi.forEach(function (x) {
+          if (x.isIntersecting) tandai(x.target);
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      bagianMenu.forEach(function (b) { if (b) pengamatMenu.observe(b); });
+    }
+
     // ---------- Muncul saat digulir ----------
+    // Unsur yang masuk layar bersamaan muncul bergiliran (jeda kecil),
+    // kecuali yang jedanya sudah diatur sendiri oleh tema.
     var muncul = document.querySelectorAll('.muncul');
+    function tanpaJeda(el) {
+      if (el.style.transitionDelay) return false;
+      return getComputedStyle(el).transitionDelay.split(',').every(function (d) {
+        return parseFloat(d) === 0;
+      });
+    }
     if (hematGerak || !('IntersectionObserver' in window)) {
       muncul.forEach(function (el) { el.classList.add('tampak'); });
     } else {
       var pengamat = new IntersectionObserver(function (isi) {
+        var giliran = 0;
         isi.forEach(function (x) {
-          if (x.isIntersecting) {
-            x.target.classList.add('tampak');
-            pengamat.unobserve(x.target);
+          if (!x.isIntersecting) return;
+          var el = x.target;
+          if (tanpaJeda(el)) {
+            var jeda = Math.min(giliran++, 6) * 90;
+            if (jeda) {
+              el.style.transitionDelay = jeda + 'ms';
+              setTimeout(function () { el.style.transitionDelay = ''; }, jeda + 1400);
+            }
           }
+          el.classList.add('tampak');
+          pengamat.unobserve(el);
         });
       }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
       muncul.forEach(function (el) { pengamat.observe(el); });
@@ -84,12 +162,28 @@
         tombolSaring.forEach(function (x) {
           x.setAttribute('aria-pressed', String(x.getAttribute('data-saring') === saringAktif));
         });
+        // Karya yang tetap/baru tampil masuk bergiliran (kelas
+        // .saring-masuk), kecuali di wadah [data-saring-sendiri] yang
+        // punya animasi saring sendiri.
+        var masuk = [];
         document.querySelectorAll('[data-kelas]').forEach(function (el) {
           var cocok = saringAktif === '*' || el.getAttribute('data-kelas') === saringAktif;
           el.classList.toggle('is-tersaring', !cocok);
+          el.classList.remove('saring-masuk');
+          if (cocok && !hematGerak && !el.closest('[data-saring-sendiri]')) masuk.push(el);
         });
+        if (masuk.length) {
+          void document.body.offsetWidth;   // mulai ulang animasinya
+          masuk.forEach(function (el, n) {
+            el.style.setProperty('--urut-saring', String(Math.min(n, 14)));
+            el.classList.add('saring-masuk');
+          });
+        }
         document.dispatchEvent(new CustomEvent('tema:saring', { detail: { kelas: saringAktif } }));
       });
+    });
+    document.addEventListener('animationend', function (e) {
+      if (e.animationName === 'saring-masuk') e.target.classList.remove('saring-masuk');
     });
 
     // ---------- Kotak lampu (popup karya) ----------
@@ -132,6 +226,7 @@
         b.className = 'lampu-mini' + (k.video ? ' lampu-mini-video' : '');
         b.setAttribute('role', 'listitem');
         b.setAttribute('aria-label', k.judul || 'Work ' + (i + 1));
+        b.style.setProperty('--urut', String(Math.min(p, 12)));
         var g = document.createElement('img');
         g.src = k.mini || k.sampul;
         g.alt = '';
@@ -143,8 +238,11 @@
       });
     }
 
-    function tampilkan(p) {
+    // arah: 'kanan' (berikutnya), 'kiri' (sebelumnya) atau 'buka'.
+    // Menentukan dari mana gambar baru masuk.
+    function tampilkan(p, arah) {
       if (!daftar.length) return;
+      if (!arah) arah = p > posisi ? 'kanan' : 'kiri';
       posisi = (p + daftar.length) % daftar.length;
       var i = daftar[posisi];
       var k = karya[i];
@@ -172,11 +270,18 @@
         el.src = k.penuh;
         if (el.complete) panggung.classList.remove('memuat');
       }
+      if (!hematGerak) el.className = 'lampu-masuk-' + arah;
       media.appendChild(el);
 
       hitung.textContent = (posisi + 1) + ' / ' + daftar.length;
       judul.textContent = k.judul || '';
       sub.textContent = [k.kategori, k.subjudul].filter(Boolean).join(' · ');
+      var ket = judul.parentNode;
+      ket.classList.remove('ganti');
+      if (!hematGerak) {
+        void ket.offsetWidth;
+        ket.classList.add('ganti');
+      }
       var banyak = daftar.length > 1;
       sebelum.hidden = !banyak;
       sesudah.hidden = !banyak;
@@ -208,14 +313,29 @@
       });
       if (daftar.indexOf(i) === -1) daftar = karya.map(function (k, n) { return n; });
       susunJajaran();
+      clearTimeout(tundaTutup);
+      lampu.classList.remove('menutup');
       if (!lampu.open) lampu.showModal();
       document.body.classList.add('lampu-terbuka');
-      tampilkan(daftar.indexOf(i));
+      tampilkan(daftar.indexOf(i), 'buka');
     }
 
+    // Popup memudar dulu sebelum ditutup.
+    var tundaTutup = null;
     function tutup() {
-      if (lampu.open) lampu.close();
+      if (!lampu.open || lampu.classList.contains('menutup')) return;
+      if (hematGerak) { lampu.close(); return; }
+      lampu.classList.add('menutup');
+      tundaTutup = setTimeout(function () {
+        lampu.classList.remove('menutup');
+        lampu.close();
+      }, 200);
     }
+    // Tombol Escape juga lewat animasi tutup.
+    lampu.addEventListener('cancel', function (e) {
+      e.preventDefault();
+      tutup();
+    });
 
     lampu.addEventListener('close', function () {
       media.innerHTML = '';
@@ -231,8 +351,8 @@
       buka(i);
     });
 
-    sebelum.addEventListener('click', function () { tampilkan(posisi - 1); });
-    sesudah.addEventListener('click', function () { tampilkan(posisi + 1); });
+    sebelum.addEventListener('click', function () { tampilkan(posisi - 1, 'kiri'); });
+    sesudah.addEventListener('click', function () { tampilkan(posisi + 1, 'kanan'); });
     lampu.querySelector('[data-lampu-tutup]').addEventListener('click', tutup);
 
     // Klik di latar gelap (di luar panggung, keterangan, dan deretan
@@ -243,8 +363,8 @@
 
     lampu.addEventListener('keydown', function (e) {
       if (e.target && e.target.tagName === 'VIDEO' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
-      if (e.key === 'ArrowLeft') { e.preventDefault(); tampilkan(posisi - 1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); tampilkan(posisi + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); tampilkan(posisi - 1, 'kiri'); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); tampilkan(posisi + 1, 'kanan'); }
     });
 
     // Geser di layar sentuh.
@@ -261,7 +381,7 @@
       var dy = e.changedTouches[0].clientY - awalY;
       awalX = null;
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-        tampilkan(posisi + (dx < 0 ? 1 : -1));
+        tampilkan(posisi + (dx < 0 ? 1 : -1), dx < 0 ? 'kanan' : 'kiri');
       }
     }, { passive: true });
   });

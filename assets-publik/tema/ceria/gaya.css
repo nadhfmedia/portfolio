@@ -53,7 +53,7 @@ section, [id] { scroll-margin-top: 90px; }
 .logo-teks span { color: var(--oranye); }
 .nav { display: flex; gap: 6px; }
 .nav a { padding: 8px 16px; border-radius: 999px; font-weight: 500; transition: background .15s; }
-.nav a:hover { background: var(--krem-2); }
+.nav a:hover, .nav a[aria-current="true"] { background: var(--krem-2); }
 .tombol { display: inline-flex; align-items: center; gap: 10px; padding: 13px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; border: 2px solid var(--tinta); box-shadow: var(--bayang); transition: transform .15s, box-shadow .15s; cursor: pointer; font-family: inherit; color: var(--tinta); }
 .tombol:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--tinta); }
 .tombol:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--tinta); }

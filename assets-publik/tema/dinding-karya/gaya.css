@@ -47,7 +47,7 @@ section, [id] { scroll-margin-top: 90px; }
 .merek span { color: var(--aksen); }
 .nav { display: flex; gap: 2px; }
 .nav a { padding: 8px 12px; border-radius: 999px; font-size: 14px; color: var(--redup); transition: all .15s; }
-.nav a:hover { color: var(--teks); background: var(--permukaan-2); }
+.nav a:hover, .nav a[aria-current="true"] { color: var(--teks); background: var(--permukaan-2); }
 .tombol { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 700; font-size: 15px; transition: transform .2s, box-shadow .2s, border-color .2s; border: 0; cursor: pointer; font-family: inherit; }
 .tombol .ikon { font-size: 18px; }
 .tombol-aksen { background: var(--aksen); color: var(--aksen-teks); }

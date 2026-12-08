@@ -1,0 +1,442 @@
+/* Gaya bersama semua tema baru: ikon, kotak lampu (popup karya),
+   formulir kontak dasar, pita pratinjau, dan penyaring.
+   Tiap tema boleh menimpa variabel berikut di :root-nya sendiri:
+     --aksen            warna aksen tema
+     --lampu-latar      latar popup karya
+     --lampu-teks       warna teks popup
+     --lampu-aksen      bingkai mini yang aktif (bawaan: --aksen)
+     --lampu-panggung   latar bingkai foto
+     --lampu-radius     sudut bingkai foto
+     --kontak-latar, --kontak-garis, --kontak-teks, --kontak-redup,
+     --kontak-radius, --kontak-tombol, --kontak-tombol-teks          */
+
+.ikon {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.125em;
+}
+
+/* Karya yang tidak lolos saringan. Tema dengan tata letak khusus
+   boleh menimpanya dan memakai peristiwa "tema:saring". */
+[data-kelas].is-tersaring {
+  display: none !important;
+}
+
+[data-lampu] {
+  cursor: zoom-in;
+}
+
+/* ---------------- Kotak lampu ---------------- */
+body.lampu-terbuka {
+  overflow: hidden;
+}
+
+.lampu {
+  --_aksen: var(--lampu-aksen, var(--aksen, #ffffff));
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: clamp(10px, 2.2vw, 24px) clamp(10px, 3vw, 32px) clamp(12px, 2vw, 20px);
+  border: 0;
+  background: var(--lampu-latar, rgba(8, 8, 12, 0.94));
+  color: var(--lampu-teks, #ffffff);
+  font: inherit;
+  overflow: hidden;
+}
+
+.lampu[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  justify-items: center;
+  gap: clamp(8px, 1.4vw, 14px);
+  animation: lampu-masuk 0.22s ease-out;
+}
+
+.lampu::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+@keyframes lampu-masuk {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.lampu-atas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1100px, 100%);
+}
+
+.lampu-hitung {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.lampu-tutup,
+.lampu-geser {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background: rgba(20, 20, 26, 0.55);
+  color: inherit;
+  font-size: 20px;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.lampu-tutup:hover,
+.lampu-geser:hover {
+  border-color: var(--_aksen);
+  background: rgba(40, 40, 50, 0.8);
+}
+
+.lampu-tutup:focus-visible,
+.lampu-geser:focus-visible,
+.lampu-mini:focus-visible {
+  outline: 2px solid var(--_aksen);
+  outline-offset: 3px;
+}
+
+/* Bingkai foto berukuran TETAP: lebar dan tingginya tidak bergantung
+   pada gambar, jadi tombol, keterangan, dan deretan mini tidak pernah
+   bergeser saat berpindah karya. Gambar menyesuaikan diri di dalamnya. */
+.lampu-panggung {
+  position: relative;
+  width: min(1100px, 100%);
+  height: 100%;
+  min-height: 0;
+  border-radius: var(--lampu-radius, 14px);
+  background: var(--lampu-panggung, rgba(255, 255, 255, 0.04));
+  overflow: hidden;
+}
+
+.lampu-media {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.lampu-media img,
+.lampu-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: auto;
+}
+
+.lampu-media video {
+  background: #000;
+}
+
+.lampu-panggung.memuat::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--_aksen);
+  border-radius: 50%;
+  animation: lampu-putar 0.8s linear infinite;
+}
+
+@keyframes lampu-putar {
+  to { transform: rotate(360deg); }
+}
+
+.lampu-geser {
+  position: absolute;
+  top: 50%;
+  margin-top: -22px;
+  z-index: 2;
+}
+
+.lampu-sebelum { left: 12px; }
+.lampu-sesudah { right: 12px; }
+
+.lampu-geser[hidden] {
+  display: none;
+}
+
+.lampu-keterangan {
+  width: min(1100px, 100%);
+  min-height: 46px;
+  text-align: center;
+}
+
+.lampu-keterangan h3 {
+  margin: 0;
+  font-size: clamp(15px, 1.6vw, 18px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.lampu-keterangan p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+/* Deretan mini karya lain di bawah foto. */
+.lampu-jajaran {
+  display: flex;
+  gap: 8px;
+  width: min(1100px, 100%);
+  padding: 4px 2px 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+.lampu-mini {
+  position: relative;
+  flex: 0 0 auto;
+  width: 76px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.lampu-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lampu-mini:hover {
+  opacity: 0.85;
+}
+
+.lampu-mini.aktif {
+  opacity: 1;
+  border-color: var(--_aksen);
+}
+
+.lampu-mini-video::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  border-style: solid;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent #ffffff;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8));
+}
+
+@media (max-width: 640px) {
+  .lampu-geser {
+    width: 38px;
+    height: 38px;
+    margin-top: -19px;
+    font-size: 17px;
+  }
+  .lampu-sebelum { left: 6px; }
+  .lampu-sesudah { right: 6px; }
+  .lampu-mini {
+    width: 60px;
+    height: 46px;
+  }
+}
+
+/* ---------------- Formulir kontak dasar ---------------- */
+.kontak-form {
+  display: grid;
+  gap: 14px;
+}
+
+.kontak-umpan {
+  position: absolute !important;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.kontak-dua {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.kontak-medan {
+  display: grid;
+  gap: 6px;
+}
+
+.kontak-medan label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kontak-teks, inherit);
+}
+
+.kontak-medan label span {
+  font-weight: 400;
+  opacity: 0.65;
+}
+
+.kontak-medan input,
+.kontak-medan textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--kontak-garis, rgba(128, 128, 128, 0.35));
+  border-radius: var(--kontak-radius, 10px);
+  background: var(--kontak-latar, transparent);
+  color: var(--kontak-teks, inherit);
+  font: inherit;
+  font-size: 15px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.kontak-medan textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+
+.kontak-medan input::placeholder,
+.kontak-medan textarea::placeholder {
+  color: var(--kontak-redup, currentColor);
+  opacity: 0.55;
+}
+
+.kontak-medan input:focus,
+.kontak-medan textarea:focus {
+  outline: none;
+  border-color: var(--aksen, currentColor);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--aksen, #888) 25%, transparent);
+}
+
+.kontak-galat {
+  margin: 0;
+  font-size: 13px;
+  color: #ff6b6b;
+}
+
+.kontak-pesan {
+  padding: 12px 14px;
+  border-radius: var(--kontak-radius, 10px);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.kontak-ok {
+  background: #18a957;
+  color: #ffffff;
+}
+
+.kontak-gagal {
+  background: #d93a3a;
+  color: #ffffff;
+}
+
+.kontak-kirim {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 24px;
+  border: 0;
+  border-radius: var(--kontak-radius, 999px);
+  background: var(--kontak-tombol, var(--aksen, #111));
+  color: var(--kontak-tombol-teks, #ffffff);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, filter 0.2s;
+}
+
+.kontak-kirim:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+@media (max-width: 640px) {
+  .kontak-dua {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------- Pita pratinjau (hanya untuk admin) ---------------- */
+.pita-pratinjau {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100% - 24px);
+  padding: 10px 12px 10px 18px;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font: 500 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transform: translateX(-50%);
+}
+
+.pita-pratinjau a {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111111;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dalam-bingkai .pita-pratinjau {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .pita-pratinjau {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    max-width: none;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 8px 8px 14px;
+    border-radius: 14px;
+    font-size: 12px;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lampu[open] {
+    animation: none;
+  }
+}

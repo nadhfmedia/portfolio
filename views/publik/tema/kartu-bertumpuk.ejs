@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('_bersama/kepala') %>
+  <script src="<%= aset('kartu-bertumpuk/skrip.js') %>" defer></script>
+</head>
+<body>
+<%- include('_bersama/ikon') %>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="x-kocok" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+</svg>
+<%
+  var nomorBagian = 0;
+  function nomor() { nomorBagian += 1; return '(' + (nomorBagian < 10 ? '0' : '') + nomorBagian + ')'; }
+  function dua(n) { return (n < 10 ? '0' : '') + n; }
+
+  // Warna kartu layanan: makin ke bawah tumpukan makin terang sedikit
+  // (#16161a, #19191e, ...), berhenti di batas supaya tetap gelap.
+  function warnaKartu(n) {
+    var t = Math.min(n, 8) * 3;
+    function hex(v) { var s = Math.min(255, v).toString(16); return s.length < 2 ? '0' + s : s; }
+    return '#' + hex(0x16 + t) + hex(0x16 + t) + hex(0x1a + Math.round(t * 1.33));
+  }
+
+  var fakta = [
+    { angka: situs.karya.length ? situs.karya.length + '+' : '', label: 'Projects' },
+    { angka: situs.layanan.length ? String(situs.layanan.length) : '', label: 'Services' },
+    { angka: situs.logo.length ? String(situs.logo.length) : '', label: 'Tools' },
+  ].filter(function (f) { return f.angka; });
+%>
+
+  <header class="kepala">
+    <a href="#beranda" class="merek" aria-label="Back to top">
+      <% if (situs.gambar.logo) { %><img src="<%= situs.gambar.logo %>" alt="<%= situs.nama %>"><% } else { %>NADHF<span>.</span><% } %>
+    </a>
+    <nav class="nav" data-menu aria-label="Main">
+      <% situs.menu.forEach(function (m) { %><a href="<%= m.tautan %>"><%= m.label %></a><% }); %>
+    </nav>
+    <a href="#contact" class="tombol tombol-aksen kepala-tombol">Hire me</a>
+    <button type="button" class="menu-hp" data-menu-tombol aria-label="Open menu"><svg class="ikon"><use href="#i-menu"></use></svg></button>
+  </header>
+
+  <main>
+    <section class="hero" id="beranda"<% if (situs.gambar.hero) { %> style="--hero-gambar: url('<%= situs.gambar.hero %>')"<% } %>>
+      <div class="wadah<%= situs.karya.length ? '' : ' tanpa-dek' %>">
+        <div>
+          <div class="lencana muncul"><b><%= situs.karya.length %>+</b> works<% if (situs.kota) { %> · <%= situs.kota %><% } %></div>
+          <h1 class="muncul"><%- sorot(teks.hero_judul) %></h1>
+          <% if (teks.hero_subjudul) { %><p class="muncul"><%= teks.hero_subjudul %></p><% } %>
+          <div class="baris-tombol muncul">
+            <a href="#portfolio" class="tombol tombol-aksen"><%= teks.hero_tombol_teks || 'View my work' %> <svg class="ikon"><use href="#i-panah"></use></svg></a>
+            <% if (situs.urlWa) { %><a href="<%= situs.urlWa %>" target="_blank" rel="noopener" class="tombol tombol-garis">Chat on WhatsApp</a><% } %>
+          </div>
+        </div>
+        <% if (situs.karya.length) { %>
+        <div class="muncul">
+          <%# Semua karya menjadi satu tumpukan. Hanya tiga teratas yang
+              terlihat; sisanya disembunyikan (.jauh) supaya gambarnya
+              tidak dimuat sebelum giliran. skrip.js memutar urutannya. %>
+          <div class="dek" data-dek role="group" aria-roledescription="card stack" aria-label="Featured work">
+            <% situs.karya.forEach(function (k, i) { %>
+            <a class="kartu<%= i >= 3 ? ' belakang' : '' %><%= i >= 4 ? ' jauh' : '' %>" href="<%= k.penuh %>" data-lampu="<%= i %>" data-kelas="<%= k.kelas %>" data-i="<%= i %>" style="--i: <%= Math.min(i, 4) %>" draggable="false"<% if (i > 0) { %> tabindex="-1" aria-hidden="true"<% } %>>
+              <img src="<%= k.sampul %>" alt="<%= k.judul %>" draggable="false"<% if (i >= 3) { %> loading="lazy"<% } else if (i === 0) { %> fetchpriority="high"<% } %> decoding="async">
+              <% if (k.video) { %><span class="putar" aria-hidden="true"><svg class="ikon"><use href="#i-main"></use></svg></span><% } %>
+              <span class="keterangan"><b><%= k.judul %></b><% if (k.kategori) { %><span><%= k.kategori %></span><% } %></span>
+            </a>
+            <% }); %>
+          </div>
+          <div class="petunjuk"<% if (situs.karya.length < 2) { %> hidden<% } %> data-petunjuk>
+            <button type="button" data-kocok aria-label="Next card"><svg class="ikon"><use href="#x-kocok"></use></svg></button>
+            Swipe the stack to shuffle
+          </div>
+        </div>
+        <% } %>
+      </div>
+    </section>
+
+    <section class="bagian" id="portfolio">
+      <div class="wadah">
+        <div class="judul-bagian muncul">
+          <div>
+            <p class="nomor"><%= nomor() %> — <%= teks.bagian_portfolio_judul %></p>
+            <h2><%- sorot(teks.bagian_portfolio_subjudul) %></h2>
+            <% if (teks.bagian_portfolio_teks) { %><p class="pengantar"><%= teks.bagian_portfolio_teks %></p><% } %>
+          </div>
+          <% if (situs.kategori.length > 1) { %>
+          <div class="saring" role="group" aria-label="Filter work">
+            <button type="button" data-saring="*">All</button>
+            <% situs.kategori.forEach(function (k) { %><button type="button" data-saring="<%= k.kelas %>"><%= k.nama %></button><% }); %>
+          </div>
+          <% } %>
+        </div>
+        <div class="kisi" data-kisi>
+          <% situs.karya.forEach(function (k, i) { %>
+          <a class="karya<%= i % 2 ? ' geser' : '' %>" href="<%= k.penuh %>" data-lampu="<%= i %>" data-kelas="<%= k.kelas %>">
+            <span class="bingkai">
+              <img src="<%= k.sampul %>" alt="<%= k.judul %>" loading="lazy" decoding="async">
+              <% if (k.video) { %><span class="putar" aria-hidden="true"><svg class="ikon"><use href="#i-main"></use></svg></span><% } %>
+            </span>
+            <span class="keterangan"><b><%= k.judul %></b><% if (k.kategori) { %><span><%= k.kategori %></span><% } %></span>
+          </a>
+          <% }); %>
+        </div>
+        <% if (situs.tombolLagi.tautan) { %>
+        <div class="lainnya"><a class="tombol tombol-garis" href="<%= situs.tombolLagi.tautan %>" target="_blank" rel="noopener"><%= situs.tombolLagi.teks || 'See more designs' %> <svg class="ikon"><use href="#i-panah"></use></svg></a></div>
+        <% } %>
+      </div>
+    </section>
+
+    <% if (situs.layanan.length) { %>
+    <section class="bagian" id="services">
+      <div class="wadah">
+        <div class="judul-bagian muncul">
+          <div>
+            <p class="nomor"><%= nomor() %> — <%= teks.bagian_services_judul %></p>
+            <h2><%- sorot(teks.bagian_services_subjudul) %></h2>
+          </div>
+          <% if (teks.bagian_services_teks) { %><p><%= teks.bagian_services_teks %></p><% } %>
+        </div>
+        <div class="tumpukan">
+          <% situs.layanan.forEach(function (l, i) { %>
+          <div class="kartu-layanan" style="--n: <%= i %>; --warna: <%= warnaKartu(i) %>">
+            <span class="no"><%= dua(i + 1) %></span>
+            <div><h3><%= l.judul %></h3><p><%= l.deskripsi %></p></div>
+            <span class="ikon-besar" aria-hidden="true"><i class="<%= l.ikon %>"></i></span>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+    <% } %>
+
+    <section class="bagian" id="about">
+      <div class="wadah">
+        <div class="judul-bagian muncul">
+          <div>
+            <p class="nomor"><%= nomor() %> — <%= teks.bagian_about_judul %></p>
+            <h2><%- sorot(teks.bagian_about_subjudul) %></h2>
+          </div>
+        </div>
+        <div class="tentang muncul">
+          <div class="tentang-foto"><img src="<%= situs.gambar.about %>" alt="<%= situs.nama %>" loading="lazy"></div>
+          <div class="tentang-isi">
+            <% if (teks.bagian_about_teks) { %><h3><%= teks.bagian_about_teks %></h3><% } %>
+            <% if (teks.profil_teks) { %><p class="profil"><%= teks.profil_teks %></p><% } %>
+            <% if (fakta.length) { %>
+            <div class="fakta">
+              <% fakta.forEach(function (f) { %><div><b><%= f.angka %></b><span><%= f.label %></span></div><% }); %>
+            </div>
+            <% } %>
+            <% if (situs.dataDiri.length) { %>
+            <dl class="data-diri">
+              <% situs.dataDiri.forEach(function (d) { %><div><dt><%= d.label %></dt><dd><%= d.nilai %></dd></div><% }); %>
+            </dl>
+            <% } %>
+            <% if (situs.logo.length) { %>
+            <p class="sub">Toolbox</p>
+            <div class="alat">
+              <% situs.logo.forEach(function (l) { %><img src="<%= l.url %>" alt="<%= l.nama %>" title="<%= l.nama %>" loading="lazy"><% }); %>
+            </div>
+            <% } %>
+            <% if (situs.pengalaman.length) { %>
+            <div id="experience">
+              <p class="sub"><%= teks.bagian_pengalaman_judul || 'Experience' %></p>
+              <ol class="jejak">
+                <% situs.pengalaman.forEach(function (p) { %>
+                <li>
+                  <div><b><%= p.posisi %></b><br><span><%= p.perusahaan %><% if (p.lokasi) { %> · <%= p.lokasi %><% } %></span><% if (p.deskripsi) { %><small><%= p.deskripsi %></small><% } %></div>
+                  <em><%= p.mulai %> – <%= p.selesai %></em>
+                </li>
+                <% }); %>
+              </ol>
+            </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bagian" id="contact">
+      <div class="wadah">
+        <div class="ajakan muncul">
+          <p class="nomor"><%= nomor() %> — <%= teks.bagian_contact_judul %></p>
+          <h2><%- sorot(teks.bagian_contact_subjudul) %></h2>
+          <% if (teks.bagian_contact_teks) { %><p class="pengantar"><%= teks.bagian_contact_teks %></p><% } %>
+          <div class="ajakan-kisi">
+            <div class="kanal">
+              <% if (situs.urlWa) { %>
+              <a href="<%= situs.urlWa %>" target="_blank" rel="noopener"><svg class="ikon"><use href="#i-wa"></use></svg><span><small><%= teks.kontak_label_telepon || 'WhatsApp' %></small><b><%= situs.telepon %></b></span></a>
+              <% } %>
+              <% if (situs.email) { %>
+              <a href="mailto:<%= situs.email %>"><svg class="ikon"><use href="#i-surat"></use></svg><span><small><%= teks.kontak_label_email || 'Email' %></small><b><%= situs.email %></b></span></a>
+              <% } %>
+              <% if (situs.urlIg) { %>
+              <a href="<%= situs.urlIg %>" target="_blank" rel="noopener"><svg class="ikon"><use href="#i-ig"></use></svg><span><small>Instagram</small><b><%= situs.labelIg %></b></span></a>
+              <% } %>
+              <% if (situs.alamat) { %>
+              <div><svg class="ikon"><use href="#i-pin"></use></svg><span><small><%= teks.kontak_label_alamat || 'Address' %></small><b><%= situs.alamat %></b></span></div>
+              <% } %>
+            </div>
+            <div class="formulir">
+              <%- include('_bersama/form-kontak') %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="kaki">
+    <div class="wadah">
+      <span><%- footerHtml %></span>
+      <div class="sosial">
+        <% situs.sosial.forEach(function (s) { %><a href="<%= s.url %>" target="_blank" rel="noopener"><%= s.nama %></a><% }); %>
+      </div>
+    </div>
+  </footer>
+
+<%- include('_bersama/akhir') %>
+</body>
+</html>

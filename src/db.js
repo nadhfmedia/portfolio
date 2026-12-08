@@ -101,6 +101,12 @@ async function migrasi() {
     });
   }
 
+  // Tema situs publik (lihat src/tema.js). Database lama belum punya
+  // barisnya; nilai awalnya tampilan klasik yang dipakai selama ini.
+  await db.execute(
+    "INSERT OR IGNORE INTO profil (kunci, nilai) VALUES ('tema_aktif', 'klasik')"
+  );
+
   const kolomPengguna = await db.execute('PRAGMA table_info(pengguna)');
   const punyaFoto = kolomPengguna.rows.some((r) => r.name === 'foto');
   if (!punyaFoto) {

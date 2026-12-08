@@ -1,0 +1,46 @@
+<p class="catatan-halaman">
+  <i class="bx bx-info-circle"></i>
+  <span>
+    Tema hanya mengubah rupa situs publik. Isinya — karya, layanan, teks, gambar, dan
+    data diri — tetap diambil dari panel ini, jadi tema bisa diganti kapan saja tanpa
+    ada yang hilang. Tekan <strong>Pratinjau</strong> untuk melihat tema di tab baru
+    sebelum memakainya; pratinjau hanya terlihat oleh Anda.
+  </span>
+</p>
+
+<div class="tema-kisi">
+  <% daftarTema.forEach(function (t) { var aktif = t.kunci === temaAktif; %>
+  <div class="kartu tema-kartu<%= aktif ? ' tema-aktif' : '' %>">
+    <div class="tema-layar" aria-hidden="true">
+      <iframe src="/?pratinjau=<%= t.kunci %>" loading="lazy" tabindex="-1"
+        title="Pratinjau tema <%= t.nama %>"></iframe>
+    </div>
+
+    <div class="tema-isi">
+      <div class="tema-judul">
+        <h2><%= t.nama %></h2>
+        <% if (aktif) { %><span class="lencana lencana-tampil">Sedang dipakai</span><% } %>
+      </div>
+      <p class="tema-keterangan"><%= t.keterangan %></p>
+      <div class="tema-warna" aria-hidden="true">
+        <% t.warna.forEach(function (w) { %><span style="background: <%= w %>"></span><% }); %>
+      </div>
+
+      <div class="tombol-baris tema-tombol">
+        <a class="tombol tombol-samar" href="/?pratinjau=<%= t.kunci %>" target="_blank" rel="noopener">
+          <i class="bx bx-show"></i> Pratinjau
+        </a>
+        <% if (aktif) { %>
+        <button type="button" class="tombol" disabled><i class="bx bx-check"></i> Dipakai</button>
+        <% } else { %>
+        <form method="post" action="/admin/tema">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="tema" value="<%= t.kunci %>">
+          <button type="submit" class="tombol"><i class="bx bx-brush"></i> Pakai tema ini</button>
+        </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <% }); %>
+</div>

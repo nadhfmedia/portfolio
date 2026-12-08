@@ -1,0 +1,46 @@
+<%# Formulir kontak bersama. Nama medan, CSRF, umpan bot, dan pesan
+    galat HARUS sama dengan yang diperiksa src/kontak.js -- jangan
+    disalin ke tema, cukup di-include. Rupanya diatur lewat kelas
+    .kontak-* di bersama.css dan ditimpa oleh gaya tema. %>
+<form class="kontak-form" action="/kontak" method="post">
+  <% if (kontak.status === 'ok') { %>
+  <div class="kontak-pesan kontak-ok" role="status">Your message has been sent. Thank you!</div>
+  <% } %>
+  <% if (kontak.pesanGalat) { %>
+  <div class="kontak-pesan kontak-gagal" role="alert"><%= kontak.pesanGalat %></div>
+  <% } %>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="kontak-umpan" aria-hidden="true">
+    <label for="kontak-website">Leave this field empty</label>
+    <input type="text" name="website" id="kontak-website" tabindex="-1" autocomplete="off">
+  </div>
+  <div class="kontak-dua">
+    <div class="kontak-medan">
+      <label for="kontak-nama">Your name</label>
+      <input type="text" name="nama" id="kontak-nama" placeholder="Your name" maxlength="100" required
+        autocomplete="name" value="<%= kontak.isian.nama %>">
+      <% if (kontak.galat.nama) { %><p class="kontak-galat"><%= kontak.galat.nama %></p><% } %>
+    </div>
+    <div class="kontak-medan">
+      <label for="kontak-email">Your email</label>
+      <input type="email" name="email" id="kontak-email" placeholder="you@email.com" maxlength="254" required
+        autocomplete="email" value="<%= kontak.isian.email %>">
+      <% if (kontak.galat.email) { %><p class="kontak-galat"><%= kontak.galat.email %></p><% } %>
+    </div>
+  </div>
+  <div class="kontak-medan">
+    <label for="kontak-subjek">Subject <span>(optional)</span></label>
+    <input type="text" name="subjek" id="kontak-subjek" placeholder="What's it about?" maxlength="150"
+      value="<%= kontak.isian.subjek %>">
+    <% if (kontak.galat.subjek) { %><p class="kontak-galat"><%= kontak.galat.subjek %></p><% } %>
+  </div>
+  <div class="kontak-medan">
+    <label for="kontak-isi">Message</label>
+    <textarea name="isi" id="kontak-isi" rows="5" placeholder="Tell me about your project" minlength="10"
+      maxlength="5000" required><%= kontak.isian.isi %></textarea>
+    <% if (kontak.galat.isi) { %><p class="kontak-galat"><%= kontak.galat.isi %></p><% } %>
+  </div>
+  <button type="submit" class="kontak-kirim">
+    Send message <svg class="ikon"><use href="#i-kirim"></use></svg>
+  </button>
+</form>

@@ -1,0 +1,35 @@
+<%# Diletakkan tepat sebelum </body> di setiap tema baru: data karya
+    untuk galeri, kotak lampu (popup karya), dan pita pratinjau. %>
+<script type="application/json" id="data-karya"><%- JSON.stringify(situs.karya.map(function (k) {
+  return { judul: k.judul, subjudul: k.subjudul, kategori: k.kategori, kelas: k.kelas, sampul: k.sampul, mini: k.mini, penuh: k.penuh, video: k.video };
+})).replace(/</g, '\\u003c') %></script>
+
+<dialog class="lampu" id="lampu" aria-label="Portfolio viewer">
+  <div class="lampu-atas">
+    <span class="lampu-hitung" data-lampu-hitung></span>
+    <button type="button" class="lampu-tutup" data-lampu-tutup aria-label="Close">
+      <svg class="ikon"><use href="#i-tutup"></use></svg>
+    </button>
+  </div>
+  <div class="lampu-panggung" data-lampu-panggung>
+    <div class="lampu-media" data-lampu-media></div>
+    <button type="button" class="lampu-geser lampu-sebelum" data-lampu-sebelum aria-label="Previous work">
+      <svg class="ikon"><use href="#i-kiri"></use></svg>
+    </button>
+    <button type="button" class="lampu-geser lampu-sesudah" data-lampu-sesudah aria-label="Next work">
+      <svg class="ikon"><use href="#i-kanan"></use></svg>
+    </button>
+  </div>
+  <div class="lampu-keterangan">
+    <h3 data-lampu-judul></h3>
+    <p data-lampu-sub></p>
+  </div>
+  <div class="lampu-jajaran" data-lampu-jajaran role="list"></div>
+</dialog>
+
+<% if (tema.pratinjau) { %>
+<div class="pita-pratinjau" role="note">
+  <span>Pratinjau tema <strong><%= tema.nama %></strong> — pengunjung masih melihat tema yang aktif.</span>
+  <a href="/admin/tema">Kembali ke panel</a>
+</div>
+<% } %>

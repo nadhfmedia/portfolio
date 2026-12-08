@@ -57,7 +57,7 @@
           <%# Semua karya menjadi satu tumpukan. Hanya tiga teratas yang
               terlihat; sisanya disembunyikan (.jauh) supaya gambarnya
               tidak dimuat sebelum giliran. skrip.js memutar urutannya. %>
-          <div class="dek" data-dek role="group" aria-roledescription="card stack" aria-label="Featured work">
+          <div class="dek" data-dek data-saring-sendiri role="group" aria-roledescription="card stack" aria-label="Featured work">
             <% situs.karya.forEach(function (k, i) { %>
             <a class="kartu<%= i >= 3 ? ' belakang' : '' %><%= i >= 4 ? ' jauh' : '' %>" href="<%= k.penuh %>" data-lampu="<%= i %>" data-kelas="<%= k.kelas %>" data-i="<%= i %>" style="--i: <%= Math.min(i, 4) %>" draggable="false"<% if (i > 0) { %> tabindex="-1" aria-hidden="true"<% } %>>
               <img src="<%= k.sampul %>" alt="<%= k.judul %>" draggable="false"<% if (i >= 3) { %> loading="lazy"<% } else if (i === 0) { %> fetchpriority="high"<% } %> decoding="async">

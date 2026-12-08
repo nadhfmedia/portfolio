@@ -53,7 +53,7 @@ section { scroll-margin-top: 90px; position: relative; }
 .merek img { height: 26px; width: auto; filter: brightness(0) invert(1); }
 .nav { display: flex; gap: 4px; }
 .nav a { padding: 8px 14px; border-radius: 10px; font-size: 15px; color: var(--redup); transition: all .15s; }
-.nav a:hover { color: var(--teks); background: var(--kaca-2); }
+.nav a:hover, .nav a[aria-current="true"] { color: var(--teks); background: var(--kaca-2); }
 .tombol { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 14px; font-weight: 600; font-size: 15px; border: 0; cursor: pointer; font-family: inherit; color: var(--teks); transition: transform .2s, box-shadow .2s; }
 .tombol:hover { transform: translateY(-2px); }
 .tombol .ikon { font-size: 20px; }

@@ -84,7 +84,7 @@
           <% } %>
         </div>
         <% if (situs.karya.length) { %>
-        <div class="pita muncul" data-pita tabindex="0" role="region" aria-roledescription="carousel" aria-label="Work carousel, use the arrow keys">
+        <div class="pita muncul" data-pita data-saring-sendiri tabindex="0" role="region" aria-roledescription="carousel" aria-label="Work carousel, use the arrow keys">
           <% situs.karya.forEach(function (k, i) { %>
           <a class="karya" href="<%= k.penuh %>" data-lampu="<%= i %>" data-kelas="<%= k.kelas %>" data-judul="<%= k.judul %>" data-label="<%= k.kategori %>" draggable="false">
             <img src="<%= k.sampul %>" alt="<%= k.judul %>" loading="lazy" decoding="async" draggable="false">

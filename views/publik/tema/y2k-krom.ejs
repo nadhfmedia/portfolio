@@ -134,7 +134,7 @@
           </div>
           <% } %>
         </div>
-        <div class="kisi-karya" data-kisi-karya>
+        <div class="kisi-karya" data-kisi-karya data-saring-sendiri>
           <% situs.karya.forEach(function (k, i) { %>
           <a class="kartu-holo muncul" href="<%= k.penuh %>" data-lampu="<%= i %>" data-kelas="<%= k.kelas %>" aria-label="<%= k.judul %><% if (k.kategori) { %> (<%= k.kategori %>)<% } %>" style="transition-delay:<%= (i % 4) * 0.06 %>s">
             <span class="kasing">

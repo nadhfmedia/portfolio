@@ -125,7 +125,7 @@ main, .kaki { position: relative; z-index: 1; }
 .merek span { color: var(--aksen); }
 .nav { display: flex; gap: 2px; }
 .nav a { padding: 8px 14px; border-radius: 999px; font-size: 14.5px; font-weight: 600; color: var(--redup); transition: color .15s, background .15s, box-shadow .15s; }
-.nav a:hover { color: var(--teks); background: linear-gradient(180deg, #fff, #e8edf5); box-shadow: 0 0 0 1px #c2cbdb, inset 0 1px 0 #fff; }
+.nav a:hover, .nav a[aria-current="true"] { color: var(--teks); background: linear-gradient(180deg, #fff, #e8edf5); box-shadow: 0 0 0 1px #c2cbdb, inset 0 1px 0 #fff; }
 .kepala > .tombol { padding: 10px 20px; font-size: 14px; }
 .menu-hp { display: none; width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer; place-items: center; color: var(--teks); background: linear-gradient(180deg, #fff, #dfe5ee 48%, #c6cfdd 52%, #eef2f8); box-shadow: 0 0 0 1px #9aa6bf, inset 0 1px 0 #fff; }
 

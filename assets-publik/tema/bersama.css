@@ -551,3 +551,10 @@ body.lampu-terbuka {
 @keyframes lampu-keluar {
   to { opacity: 0; }
 }
+
+/* Bagian yang sedang di luar layar: animasinya dijeda (diatur
+   bersama.js). */
+.jeda-animasi,
+.jeda-animasi * {
+  animation-play-state: paused !important;
+}

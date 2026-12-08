@@ -236,3 +236,19 @@ section { scroll-margin-top: 90px; position: relative; }
   .langit i { filter: blur(70px); animation: none; }
   .kendali a { margin: 0 2px; padding: 12px 16px; }
 }
+
+/* Ponsel dan layar sentuh: kaca buram (backdrop-filter) di banyak kartu
+   harus dihitung ulang setiap kali halaman digulir dan memberatkan GPU
+   ponsel. Latar di belakangnya sudah berupa gumpal warna yang buram,
+   jadi tanpa backdrop-filter tampilannya hampir sama. Header tetap
+   buram karena melayang di atas isi halaman. */
+@media (max-width: 720px), (pointer: coarse) {
+  .kaca {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .kepala .kaca {
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+}

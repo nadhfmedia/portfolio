@@ -267,3 +267,12 @@ section, [id] { scroll-margin-top: 90px; }
   .hero h1 span:nth-of-type(3n), .judul-bagian h2 span:nth-of-type(3n), .tentang-isi h2 span:nth-of-type(3n) { --_stabilo: var(--merah-muda); }
   .kontak h2 span { --_stabilo: #fff; }
 }
+
+/* Menu ponsel Ceria berupa panel yang turun di bawah header: dibuka
+   seperti tirai dari atas, ditutup sebaliknya. */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-terbuka .kepala .nav { animation: ceria-tirai-buka .38s cubic-bezier(.2, .8, .2, 1); }
+  .menu-menutup .kepala .nav { animation: ceria-tirai-tutup .26s ease-in forwards; }
+}
+@keyframes ceria-tirai-buka { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ceria-tirai-tutup { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }

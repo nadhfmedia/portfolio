@@ -33,7 +33,11 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: radial-gradient(1200px 800px at 80% -10%, color-mix(in srgb, var(--aksen) 18%, transparent), transparent 60%), radial-gradient(900px 700px at -10% 40%, #22d3ee14, transparent 60%), var(--latar); background-attachment: fixed; color: var(--teks); font-family: var(--badan); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { margin: 0; background: var(--latar); color: var(--teks); font-family: var(--badan); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+/* Gradasi latar dipasang di lapisan tetap tersendiri. Dulu memakai
+   background-attachment: fixed, yang memaksa browser ponsel menggambar
+   ulang seluruh latar di setiap gerakan gulir (sangat berat). */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(1200px 800px at 80% -10%, color-mix(in srgb, var(--aksen) 18%, transparent), transparent 60%), radial-gradient(900px 700px at -10% 40%, #22d3ee14, transparent 60%); }
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 .wadah { max-width: var(--lebar); margin: 0 auto; padding: 0 24px; }
@@ -119,7 +123,7 @@ main, .kaki { position: relative; z-index: 1; }
 /* Dengan skrip: coverflow 3D (kelas .pita-3d dipasang skrip.js). */
 .pita.pita-3d { display: block; position: relative; height: 500px; padding: 0; overflow: visible; perspective: 1400px; touch-action: pan-y; outline: none; user-select: none; -webkit-user-select: none; }
 .pita-3d:focus-visible { outline: 2px dashed var(--garis); outline-offset: 8px; border-radius: 20px; }
-.pita-3d .karya { position: absolute; left: 50%; top: 0; max-width: none; cursor: pointer; transition: transform .8s cubic-bezier(.2,.8,.2,1), opacity .6s, filter .6s; box-shadow: 0 50px 70px -30px #000; -webkit-box-reflect: below 14px linear-gradient(transparent 72%, #ffffff1f); }
+.pita-3d .karya { position: absolute; left: 50%; top: 0; max-width: none; cursor: pointer; transition: transform .8s cubic-bezier(.2,.8,.2,1), opacity .6s, filter .6s, visibility .6s; box-shadow: 0 50px 70px -30px #000; -webkit-box-reflect: below 14px linear-gradient(transparent 72%, #ffffff1f); }
 .pita-3d .karya:not(.tengah) { filter: brightness(.55) saturate(.8); }
 .pita-3d .karya.tengah { cursor: zoom-in; }
 .pita-3d .karya:focus-visible { outline: 2px solid var(--aksen); outline-offset: 4px; }
@@ -285,4 +289,9 @@ main, .kaki { position: relative; z-index: 1; }
   .tombol-garis, .lencana, .saring { background: #11111bf0; }
   .cip, .ajakan { background: #11111bf5; }
   .pita-3d .karya { -webkit-box-reflect: none; box-shadow: 0 30px 40px -24px #000; }
+  /* filter pada banyak kartu 3D besar berat untuk GPU ponsel; kartu
+     samping digelapkan dengan lapisan hitam transparan saja. */
+  .pita-3d .karya:not(.tengah) { filter: none; }
+  .pita-3d .karya::after { content: ""; position: absolute; inset: 0; background: #05050a; opacity: 0; transition: opacity .6s; pointer-events: none; }
+  .pita-3d .karya:not(.tengah)::after { opacity: .45; }
 }

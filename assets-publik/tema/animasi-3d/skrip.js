@@ -177,6 +177,7 @@
       semua.forEach(function (f) {
         if (tampil.indexOf(f) < 0) {
           f.style.transform = '';
+          f.style.visibility = '';
           f.classList.remove('tengah');
           f.setAttribute('tabindex', '-1');
         }
@@ -188,6 +189,8 @@
         f.style.zIndex = String(50 - a);
         f.style.opacity = a > 3 ? '0' : '1';
         f.style.pointerEvents = a > 3 ? 'none' : '';
+        // Kartu yang jauh tidak digambar sama sekali (hemat GPU).
+        f.style.visibility = a > 3 ? 'hidden' : '';
         f.classList.toggle('tengah', d === 0);
         f.setAttribute('tabindex', d === 0 ? '0' : '-1');
         f.setAttribute('aria-hidden', a > 3 ? 'true' : 'false');

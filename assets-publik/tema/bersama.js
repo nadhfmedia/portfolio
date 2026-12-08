@@ -46,7 +46,44 @@
     var tombolMenu = document.querySelector('[data-menu-tombol]');
     var ikonMenu = tombolMenu ? tombolMenu.querySelector('use') : null;
     var tundaTutupMenu = null;
-    var LAMA_TUTUP_MENU = 220;
+    var LAMA_TUTUP_MENU = 280;
+    var navMenu = document.querySelector('[data-menu]');
+    // Kotak yang membungkus menu (biasanya header). Saat menu dibuka di
+    // ponsel kotak ini memanjang; tingginya dianimasikan supaya tidak
+    // "meloncat". Kalau menu tampil melayang di luar kotak (tinggi kotak
+    // tidak berubah), tidak ada yang dianimasikan.
+    var kotakMenu = navMenu ? navMenu.parentElement : null;
+    var animasiKotak = null;
+
+    function ukurKotak() {
+      var r = kotakMenu.getBoundingClientRect();
+      var sudut = parseFloat(getComputedStyle(kotakMenu).borderTopLeftRadius) || 0;
+      return { tinggi: r.height, sudut: Math.min(sudut, r.height / 2) };
+    }
+
+    // ubah(): mengganti kelas body dari keadaan awal ke keadaan akhir.
+    function animasikanKotak(ubah, lama) {
+      if (animasiKotak) { animasiKotak.cancel(); animasiKotak = null; }
+      if (!kotakMenu || hematGerak || typeof kotakMenu.animate !== 'function') { ubah(); return null; }
+      var awal = ukurKotak();
+      ubah();
+      var akhir = ukurKotak();
+      if (Math.abs(akhir.tinggi - awal.tinggi) < 2) return null;
+      kotakMenu.style.overflow = 'hidden';
+      var a = kotakMenu.animate([
+        { height: awal.tinggi + 'px', borderRadius: awal.sudut + 'px' },
+        { height: akhir.tinggi + 'px', borderRadius: akhir.sudut + 'px' },
+      ], { duration: lama, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+      animasiKotak = a;
+      var beres = function () {
+        if (animasiKotak === a) animasiKotak = null;
+        a.cancel();
+        kotakMenu.style.overflow = '';
+      };
+      a.onfinish = beres;
+      a.oncancel = function () { kotakMenu.style.overflow = ''; };
+      return a;
+    }
 
     function gantiIkonMenu(buka) {
       if (!ikonMenu) return;
@@ -68,17 +105,38 @@
       }
       gantiIkonMenu(buka);
       if (buka) {
-        badan.classList.remove('menu-menutup');
-        badan.classList.add('menu-terbuka');
+        animasikanKotak(function () {
+          badan.classList.remove('menu-menutup');
+          badan.classList.add('menu-terbuka');
+        }, 380);
         return;
       }
       if (hematGerak) {
-        badan.classList.remove('menu-terbuka');
+        badan.classList.remove('menu-terbuka', 'menu-menutup');
         return;
       }
+      // Ukur tinggi kotak tertutup dulu (sementara melepas kelas, belum
+      // tergambar), lalu kecilkan kotak sambil menu memudar.
+      if (animasiKotak) { animasiKotak.cancel(); animasiKotak = null; }
+      var awal = kotakMenu && typeof kotakMenu.animate === 'function' ? ukurKotak() : null;
+      var akhir = null;
+      if (awal) {
+        badan.classList.remove('menu-terbuka');
+        akhir = ukurKotak();
+        badan.classList.add('menu-terbuka');
+      }
       badan.classList.add('menu-menutup');
+      if (awal && Math.abs(akhir.tinggi - awal.tinggi) >= 2) {
+        kotakMenu.style.overflow = 'hidden';
+        animasiKotak = kotakMenu.animate([
+          { height: awal.tinggi + 'px', borderRadius: awal.sudut + 'px' },
+          { height: akhir.tinggi + 'px', borderRadius: akhir.sudut + 'px' },
+        ], { duration: LAMA_TUTUP_MENU, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+      }
       tundaTutupMenu = setTimeout(function () {
         badan.classList.remove('menu-terbuka', 'menu-menutup');
+        if (animasiKotak) { animasiKotak.cancel(); animasiKotak = null; }
+        if (kotakMenu) kotakMenu.style.overflow = '';
       }, LAMA_TUTUP_MENU);
     }
     if (tombolMenu) {
@@ -150,6 +208,22 @@
         });
       }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
       muncul.forEach(function (el) { pengamat.observe(el); });
+    }
+
+    // ---------- Jeda animasi di luar layar ----------
+    // Animasi yang berulang terus (pita berjalan, gumpal, kilau) di
+    // bagian yang sedang tidak terlihat dihentikan sementara supaya
+    // ponsel tidak bekerja untuk sesuatu yang tidak tampak.
+    if ('IntersectionObserver' in window) {
+      var pengamatJeda = new IntersectionObserver(function (isi) {
+        isi.forEach(function (x) {
+          x.target.classList.toggle('jeda-animasi', !x.isIntersecting);
+        });
+      }, { rootMargin: '200px 0px' });
+      document.querySelectorAll('section, footer').forEach(function (el) {
+        if (el.parentElement && el.parentElement.closest('section, footer')) return;
+        pengamatJeda.observe(el);
+      });
     }
 
     // ---------- Saring karya ----------

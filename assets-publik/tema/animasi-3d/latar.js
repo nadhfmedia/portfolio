@@ -12,6 +12,8 @@
 //   sederhana, bentuk lebih kasar, tanpa antialias, resolusi 1x, dan
 //   paling banyak 30 bingkai per detik. Kalau perangkat masih tersendat,
 //   resolusi diturunkan lagi, lalu latar dibekukan menjadi gambar diam.
+//   Di mode ringan bentuk tidak ikut bergeser saat digulir, dan latar
+//   berhenti digambar selama halaman digulir supaya guliran tetap mulus.
 import * as THREE from '/assets-publik/tema/vendor/three/three.module.js';
 import { RoomEnvironment } from '/assets-publik/tema/vendor/three/RoomEnvironment.js';
 import { RoundedBoxGeometry } from '/assets-publik/tema/vendor/three/RoundedBoxGeometry.js';
@@ -166,7 +168,7 @@ function mulai() {
     lalu = kini;
     if (hidup) waktu += dt;
     // Latar statis tidak ikut bergeser saat digulir.
-    const gulir = hidup ? window.scrollY / window.innerHeight * camera.position.z * TAN * 2 : 0;
+    const gulir = hidup && !ringan ? window.scrollY / window.innerHeight * camera.position.z * TAN * 2 : 0;
     mouse.x += (mouse.tx - mouse.x) * 0.05;
     mouse.y += (mouse.ty - mouse.y) * 0.05;
     const putar = hidup ? dt : 0;
@@ -220,8 +222,19 @@ function mulai() {
     }
     sampel = 0;
   }
+  let sedangGulir = false, tundaGulir = 0;
+  if (ringan) {
+    window.addEventListener('scroll', () => {
+      sedangGulir = true;
+      clearTimeout(tundaGulir);
+      tundaGulir = setTimeout(() => {
+        sedangGulir = false;
+        bingkaiLalu = 0;   // jeda gulir bukan tanda perangkat lambat
+      }, 160);
+    }, { passive: true });
+  }
   function putaran(kini) {
-    if (kini - bingkaiLalu >= JEDA_MIN) {
+    if (!sedangGulir && kini - bingkaiLalu >= JEDA_MIN) {
       if (bingkaiLalu) pantau(kini - bingkaiLalu);
       bingkaiLalu = kini;
       gambar(kini);

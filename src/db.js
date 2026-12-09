@@ -101,6 +101,15 @@ async function migrasi() {
     });
   }
 
+  // Teks untuk Google (lihat src/seo.js). Kosong berarti situs
+  // membuat sendiri judul dan deskripsinya.
+  for (const kunci of ['seo_judul', 'seo_deskripsi', 'seo_google_verifikasi']) {
+    await db.execute({
+      sql: "INSERT OR IGNORE INTO profil (kunci, nilai) VALUES (?, '')",
+      args: [kunci],
+    });
+  }
+
   // Tema situs publik (lihat src/tema.js). Database lama belum punya
   // barisnya; nilai awalnya tampilan klasik yang dipakai selama ini.
   await db.execute(

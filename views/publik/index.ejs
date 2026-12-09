@@ -5,19 +5,7 @@
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
-  <%
-    var deskripsiMeta = String(teks.profil_teks || teks.hero_subjudul || 'Portofolio Desain & Kreatif Nadhiful').replace(/\s+/g, ' ').trim().slice(0, 160);
-    var gambarOg = gambarAbout.jalur
-      ? (gambarAbout.jalur.startsWith('http') ? gambarAbout.jalur : '/' + gambarAbout.jalur)
-      : '/assets/img/about.jpg';
-  %>
-  <title>Nadhiful's Portfolio</title>
-  <meta content="<%= deskripsiMeta %>" name="description">
-  <meta content="Nadhiful, Portfolio, Graphic Designer, UI/UX Designer, Creative Design" name="keywords">
-  <meta property="og:title" content="Nadhiful's Portfolio">
-  <meta property="og:description" content="<%= deskripsiMeta %>">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="<%= gambarOg %>">
+  <%- include('_seo') %>
 
   <!-- Favicons -->
   <% if (gambarSitus.gambar_favicon.jalur) { %>

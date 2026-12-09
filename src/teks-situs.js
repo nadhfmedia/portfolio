@@ -41,6 +41,7 @@ const PANJANG = new Set([
   'bagian_services_teks',
   'bagian_portfolio_teks',
   'bagian_contact_teks',
+  'seo_deskripsi',
 ]);
 
 // Keterangan bahasa Indonesia untuk tiap kunci. Nama kunci mentah
@@ -87,12 +88,27 @@ const LABEL = {
   sosial_facebook: 'Facebook',
   sosial_instagram: 'Instagram',
   sosial_linkedin: 'LinkedIn',
+
+  seo_judul: 'Judul di Google',
+  seo_deskripsi: 'Deskripsi di Google',
+  seo_google_verifikasi: 'Kode verifikasi Google Search Console',
 };
 
 // Urutan dan isi kelompok. Kunci yang tidak masuk kelompok mana pun
 // akan dikumpulkan otomatis ke kelompok terakhir, supaya tidak ada
 // yang hilang dari halaman kalau nanti ada kunci baru.
 const KELOMPOK = [
+  {
+    kunci: 'seo',
+    judul: 'Google & SEO',
+    keterangan:
+      'Judul: teks biru di hasil pencarian Google, sebaiknya di bawah 60 ' +
+      'huruf. Deskripsi: cuplikan di bawahnya, sekitar 120–155 huruf. ' +
+      'Keduanya juga dipakai saat link situs dibagikan di WhatsApp atau ' +
+      'media sosial. Kosongkan untuk memakai nama dan kalimat hero. Kode ' +
+      'verifikasi: tempel baris meta dari Google Search Console.',
+    cocok: (k) => k.startsWith('seo_'),
+  },
   {
     kunci: 'hero',
     judul: 'Bagian atas halaman',

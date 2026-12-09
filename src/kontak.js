@@ -14,6 +14,7 @@
 
 import db from './db.js';
 import { csrfSah } from './csrf.js';
+import { kabariPesanBaru } from './notifikasi-pesan.js';
 
 export const BATAS = {
   nama: 100,
@@ -190,7 +191,14 @@ export function pasangKontak(app, dep) {
       return kembali(req, res, { status: 'galat', galat, isian });
     }
 
-    await simpanPesan(isian);
+    const idPesan = await simpanPesan(isian);
+
+    // Kabari pemilik situs lewat email. Pesannya sudah tersimpan,
+    // jadi kalau email gagal terkirim pesan tetap ada di Pesan Masuk
+    // dan pengunjung tetap melihat pesan sukses. Ditunggu (await)
+    // karena di Vercel pekerjaan yang belum selesai ikut berhenti
+    // begitu respons dikirim.
+    await kabariPesanBaru(isian, idPesan, `${req.protocol}://${req.get('host')}`);
 
     // Penanda waktunya dibuang supaya satu halaman yang sudah dipakai
     // mengirim tidak bisa dipakai mengirim lagi tanpa dimuat ulang.

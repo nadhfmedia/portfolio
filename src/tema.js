@@ -288,10 +288,17 @@ export function bentukSitus(data) {
     .slice(0, 160);
 
   // Nama pemilik, diambil dari judul hero ("Hello! I'm M. Nadhiful
-  // Qolby" -> "M. Nadhiful Qolby"). Dipakai sebagai label kecil, bukan
-  // pengganti judul hero.
+  // Qolby" -> "M. Nadhiful Qolby"). Kalau judul hero berupa slogan,
+  // nama dicari di kalimat di bawahnya ("I'm M. Nadhiful Qolby, a
+  // graphic designer..." -> "M. Nadhiful Qolby"). Dipakai sebagai label
+  // kecil, bukan pengganti judul hero.
   const judulHero = polos(t.hero_judul);
-  const cocokNama = judulHero.match(/(?:I'm|I am|Saya)\s+(.+?)[.!]?$/i);
+  const cocokNama =
+    judulHero.match(/(?:I'm|I’m|I am|Saya)\s+(.+?)[.!]?$/i) ||
+    // Nama harus diawali huruf besar ("I'm a designer" bukan nama) dan
+    // berhenti di koma, tanda pisah, atau titik akhir kalimat (titik
+    // setelah inisial seperti "M." tidak dihitung).
+    polos(t.hero_subjudul).match(/(?:I'm|I’m|I am|Saya)\s+([A-Z][^,!?]*?)(?=,|\s[-–—]\s|[!?]|(?<=\w{2})\.(?:\s|$)|$)/);
   const nama = cocokNama ? cocokNama[1].trim() : 'Nadhiful';
 
   // Kota dari alamat: dua bagian terakhir yang bukan kode pos

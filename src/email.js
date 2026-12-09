@@ -14,10 +14,11 @@ const PENGIRIM = process.env.RESEND_FROM || 'Portfolio <onboarding@resend.dev>';
 /**
  * Kirim satu email lewat Resend.
  *
- * @param {{ kepada: string, subjek: string, html: string }} opsi
+ * @param {{ kepada: string|string[], subjek: string, html: string, balasKe?: string }} opsi
+ *   balasKe -- alamat yang dipakai saat penerima menekan "Balas".
  * @returns {Promise<{ ok: boolean, id?: string, pesan?: string }>}
  */
-export async function kirimEmail({ kepada, subjek, html }) {
+export async function kirimEmail({ kepada, subjek, html, balasKe }) {
   if (!KUNCI_API) {
     console.error('RESEND_API_KEY belum diatur. Email tidak terkirim.');
     return { ok: false, pesan: 'RESEND_API_KEY belum diatur.' };
@@ -32,10 +33,14 @@ export async function kirimEmail({ kepada, subjek, html }) {
       },
       body: JSON.stringify({
         from: PENGIRIM,
-        to: [kepada],
+        to: Array.isArray(kepada) ? kepada : [kepada],
         subject: subjek,
         html,
+        ...(balasKe ? { reply_to: balasKe } : {}),
       }),
+      // Jangan biarkan permintaan pengunjung menggantung kalau Resend
+      // lambat merespons.
+      signal: AbortSignal.timeout(8000),
     });
 
     const data = await res.json();

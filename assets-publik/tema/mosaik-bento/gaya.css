@@ -80,8 +80,11 @@ section, #experience { scroll-margin-top: 90px; }
 .k-unggulan.sendiri { grid-column: span 9; }
 .k-unggulan a { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .8s; }
 .k-unggulan a.aktif { opacity: 1; pointer-events: auto; }
-.k-unggulan img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 4s linear; }
-.k-unggulan a.aktif img { transform: scale(1.12); }
+/* Karya unggulan tampil utuh (contain) di petak tetap; gerak pelan dari
+   sedikit lebih kecil ke ukuran penuh, jadi tepinya tidak pernah terpotong. */
+.k-unggulan a { background: var(--permukaan-2, #1c1c21); }
+.k-unggulan img { width: 100%; height: 100%; padding: 10px 10px 44px; object-fit: contain; transform: scale(.94); transition: transform 4s linear; }
+.k-unggulan a.aktif img { transform: scale(1); }
 .k-unggulan .tag { position: absolute; left: 14px; bottom: 14px; z-index: 2; padding: 6px 12px; border-radius: 999px; background: var(--aksen); color: var(--aksen-teks); font-size: 12px; font-weight: 700; pointer-events: none; }
 
 .k-alat { grid-column: span 4; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
@@ -112,12 +115,14 @@ section, #experience { scroll-margin-top: 90px; }
 .saring button { font: inherit; font-size: 14px; font-weight: 500; padding: 9px 18px; border-radius: 999px; border: 0; background: transparent; color: var(--redup); cursor: pointer; transition: color .15s, background .15s; }
 .saring button:hover { color: var(--teks); }
 .saring button[aria-pressed="true"] { background: var(--aksen); color: var(--aksen-teks); font-weight: 700; }
-.mosaik { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 220px; grid-auto-flow: dense; gap: 14px; }
+/* Masonry: gambar karya utuh dengan tinggi asli. skrip.js memberi
+   grid-row-end: span N (baris 4px) menurut tinggi petak, dan .lebar (dua
+   kolom) untuk karya landscape. Tanpa JS: grid biasa rata atas. */
+.mosaik { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: 14px; align-items: start; }
+.mosaik.masonri { grid-auto-rows: 4px; row-gap: 0; }
 .karya { position: relative; display: block; margin: 0; border-radius: 22px; overflow: hidden; background: var(--permukaan); border: 1px solid var(--garis); }
-.karya.besar { grid-column: span 2; grid-row: span 2; }
-.karya.tinggi { grid-row: span 2; }
 .karya.lebar { grid-column: span 2; }
-.karya img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.karya img { width: 100%; height: auto; min-height: 60px; object-fit: contain; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
 .karya:hover img { transform: scale(1.06); }
 .keterangan { position: absolute; inset: auto 12px 12px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: #0d0d0fd9; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transform: translateY(calc(100% + 16px)); transition: transform .35s cubic-bezier(.2,.7,.2,1); }
 .karya:hover .keterangan, .karya:focus-visible .keterangan { transform: none; }
@@ -217,7 +222,7 @@ section, #experience { scroll-margin-top: 90px; }
   .k-alat { grid-column: span 12; }
   .k-alat.sendiri { grid-column: span 7; }
   .k-angka.sendiri { grid-column: span 12; }
-  .mosaik { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 200px; }
+  .mosaik { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .layanan { grid-template-columns: 1fr 1fr; }
   .tentang, .kontak, .judul-bagian { grid-template-columns: 1fr; }
 }
@@ -229,8 +234,7 @@ section, #experience { scroll-margin-top: 90px; }
   .menu-terbuka .kepala .nav a { font-size: 17px; padding: 12px 14px; }
 }
 @media (max-width: 720px) {
-  .mosaik { grid-template-columns: 1fr 1fr; grid-auto-rows: 160px; gap: 10px; }
-  .karya.besar, .karya.lebar { grid-column: span 2; }
+  .mosaik { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .keterangan { transform: none; inset: auto 8px 8px 8px; padding: 6px 10px; }
   .keterangan span { display: none; }
   .keterangan b { font-size: 13px; }

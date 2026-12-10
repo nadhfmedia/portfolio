@@ -61,10 +61,12 @@ section { scroll-margin-top: 90px; }
 
 .tumpuk { position: relative; height: 540px; }
 .tumpuk figure { position: absolute; margin: 0; border-radius: 22px; overflow: hidden; border: 1px solid var(--garis); box-shadow: 0 40px 80px -30px #000; background: var(--permukaan); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
-.tumpuk img { width: 100%; height: 100%; object-fit: cover; }
-.tumpuk .a { width: 58%; aspect-ratio: 1; left: 0; top: 40px; transform: rotate(-7deg); z-index: 1; }
-.tumpuk .b { width: 54%; aspect-ratio: 3 / 4; right: 0; top: 0; transform: rotate(5deg); z-index: 2; }
-.tumpuk .c { width: 52%; aspect-ratio: 1; left: 22%; bottom: 0; transform: rotate(-2deg); z-index: 3; }
+/* Karya tampil utuh: tinggi kartu mengikuti gambar; gambar sangat tinggi dibatasi
+   max-height + contain (tidak terpotong, sisa ruang berlatar permukaan). */
+.tumpuk img { display: block; width: 100%; height: auto; min-height: 60px; max-height: var(--tumpuk-maks, 440px); object-fit: contain; }
+.tumpuk .a { width: 58%; left: 0; top: 40px; transform: rotate(-7deg); z-index: 1; }
+.tumpuk .b { width: 54%; right: 0; top: 0; transform: rotate(5deg); z-index: 2; }
+.tumpuk .c { width: 52%; left: 22%; bottom: 0; transform: rotate(-2deg); z-index: 3; }
 .tumpuk:hover .a { transform: rotate(-10deg) translate(-14px, -6px); }
 .tumpuk:hover .b { transform: rotate(8deg) translate(14px, -8px); }
 .tumpuk:hover .c { transform: rotate(0) translateY(10px); }
@@ -93,10 +95,13 @@ section { scroll-margin-top: 90px; }
 .saring button { font: inherit; font-size: 14px; font-weight: 500; padding: 9px 18px; border-radius: 999px; border: 0; background: transparent; color: var(--redup); cursor: pointer; transition: all .15s; }
 .saring button:hover { color: var(--teks); }
 .saring button[aria-pressed="true"] { background: var(--teks); color: var(--latar); }
-.kisi { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-flow: dense; gap: 16px; }
-.karya { position: relative; display: block; margin: 0; border-radius: 20px; overflow: hidden; aspect-ratio: 1; background: var(--permukaan); }
-.karya.tinggi { grid-row: span 2; aspect-ratio: auto; }
-.karya img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1), filter .4s; }
+/* Masonry: tiap karya tampil utuh sesuai proporsi aslinya. skrip.js memberi
+   grid-row-end: span N (baris 4px) menurut tinggi kartu; urutan tetap per baris.
+   Tanpa JS: grid biasa, rata atas. */
+.kisi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.kisi.masonri { grid-auto-rows: 4px; row-gap: 0; }
+.karya { position: relative; display: block; margin: 0; border-radius: 20px; overflow: hidden; background: var(--permukaan); }
+.karya img { display: block; width: 100%; height: auto; min-height: 60px; object-fit: contain; transition: transform .6s cubic-bezier(.2,.7,.2,1), filter .4s; }
 .karya:hover img { transform: scale(1.06); filter: brightness(.55); }
 .karya-teks { position: absolute; left: 20px; right: 20px; bottom: 18px; display: flex; justify-content: space-between; align-items: end; gap: 10px; opacity: 0; transform: translateY(10px); transition: all .35s; }
 .karya:hover .karya-teks, .karya:focus-visible .karya-teks { opacity: 1; transform: none; }
@@ -189,9 +194,9 @@ section { scroll-margin-top: 90px; }
 }
 @media (max-width: 960px) {
   .hero .wadah, .tentang, .ajakan-kisi { grid-template-columns: 1fr; }
-  .tumpuk { height: 420px; max-width: 520px; width: 100%; margin: 0 auto; }
+  .tumpuk { height: 420px; max-width: 520px; width: 100%; margin: 0 auto; --tumpuk-maks: 330px; }
   .bento { grid-template-columns: 1fr 1fr; }
-  .kisi { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kisi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .foto { aspect-ratio: 4 / 3; }
   .judul-bagian { grid-template-columns: 1fr; }
 }
@@ -215,7 +220,7 @@ section { scroll-margin-top: 90px; }
   .wadah { padding: 0 16px; }
   .bento { grid-template-columns: 1fr; }
   .kotak.lebar { grid-column: auto; }
-  .tumpuk { height: 340px; }
+  .tumpuk { height: 340px; --tumpuk-maks: 260px; }
   .stiker { width: 88px; height: 88px; font-size: 12px; }
   .fakta b { font-size: 26px; }
   .data-diri { grid-template-columns: 1fr; }

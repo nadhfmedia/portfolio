@@ -26,10 +26,6 @@
   // Label kecil di atas judul hero: beberapa nama layanan.
   var labelHero = situs.layanan.slice(0, 3).map(function (l) { return l.judul; }).join(' · ') || 'Portfolio';
 
-  // Pola ukuran petak mosaik (dari desain). skrip.js menyusunnya ulang
-  // menurut karya yang tampil dan menambal lubang di ujung kisi.
-  var POLA = ['tinggi', 'besar', '', '', 'lebar', '', 'besar', '', 'tinggi', '', '', '', ''];
-
   var nomorBagian = 0;
   function nomor() { nomorBagian += 1; return '(' + (nomorBagian < 10 ? '0' : '') + nomorBagian + ')'; }
   function dua(n) { return (n < 10 ? '0' : '') + n; }
@@ -113,8 +109,10 @@
           <% } %>
         </div>
         <div class="mosaik" data-mosaik>
-          <% situs.karya.forEach(function (k, i) { var ukuran = POLA[i % POLA.length]; %>
-          <a class="karya<%= ukuran ? ' ' + ukuran : '' %>" href="<%= k.penuh %>" data-lampu="<%= i %>" data-kelas="<%= k.kelas %>">
+          <%# Masonry: skrip.js mengatur tinggi petak menurut gambar (utuh) dan
+              membuat karya landscape selebar dua kolom. %>
+          <% situs.karya.forEach(function (k, i) { %>
+          <a class="karya" href="<%= k.penuh %>" data-lampu="<%= i %>" data-kelas="<%= k.kelas %>">
             <img src="<%= k.sampul %>" alt="<%= k.judul %>" loading="lazy" decoding="async">
             <% if (k.video) { %><span class="putar" aria-hidden="true"><svg class="ikon"><use href="#i-main"></use></svg></span><% } %>
             <span class="keterangan"><b><%= k.judul %></b><% if (k.kategori) { %><span><%= k.kategori %></span><% } %></span>

@@ -66,7 +66,9 @@ section, #experience { scroll-margin-top: 90px; }
 .dek { position: relative; width: min(100%, 380px); aspect-ratio: 4 / 5; margin: 0 auto; perspective: 1200px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .dek .kartu { position: absolute; inset: 0; display: block; margin: 0; border-radius: 26px; overflow: hidden; border: 1px solid var(--garis); background: var(--permukaan); box-shadow: 0 40px 70px -30px #000; transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .6s; transform: translate(calc(var(--i) * 16px), calc(var(--i) * -14px)) rotate(calc(var(--i) * 4deg)) scale(calc(1 - var(--i) * .05)); z-index: calc(10 - var(--i)); -webkit-user-drag: none; }
 .dek .kartu:not([data-i="0"]) { pointer-events: none; }
-.dek .kartu img { width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; pointer-events: none; }
+/* Kartu tumpukan berukuran tetap: gambar karya utuh (contain) di dalam kartu,
+   bagian bawah disisakan untuk keterangan supaya tidak menutupi gambar. */
+.dek .kartu img { display: block; width: 100%; height: 100%; padding: 14px 14px 78px; object-fit: contain; -webkit-user-drag: none; pointer-events: none; }
 .dek .keterangan { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: #0d0d0fd9; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-family: var(--judul); font-weight: 700; }
 .dek .keterangan b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dek .keterangan span { flex: none; font-family: var(--badan); font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--aksen); color: var(--aksen-teks); }
@@ -101,12 +103,15 @@ section, #experience { scroll-margin-top: 90px; }
 .saring button { font: inherit; font-size: 14px; font-weight: 500; padding: 9px 18px; border-radius: 999px; border: 0; background: transparent; color: var(--redup); cursor: pointer; transition: color .15s, background .15s; }
 .saring button:hover { color: var(--teks); }
 .saring button[aria-pressed="true"] { background: var(--teks); color: var(--latar); }
-.kisi { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; perspective: 1400px; }
+/* Masonry 2 kolom: karya tampil utuh. skrip.js memberi grid-row-end: span N
+   (baris 4px) menurut tinggi kartu; tanpa JS grid biasa rata atas. */
+.kisi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; perspective: 1400px; }
+.kisi.masonri { grid-auto-rows: 4px; row-gap: 0; }
 .karya { display: block; margin: 0; transform-style: preserve-3d; transition: transform .2s ease-out; min-width: 0; }
-.karya .bingkai { display: block; border-radius: 26px; overflow: hidden; aspect-ratio: 5 / 4; border: 1px solid var(--garis); background: var(--permukaan); position: relative; }
+.karya .bingkai { display: block; border-radius: 26px; overflow: hidden; border: 1px solid var(--garis); background: var(--permukaan); position: relative; }
 .karya .bingkai::after { content: ""; position: absolute; inset: 0; background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), #ffffff22, transparent 50%); opacity: 0; transition: opacity .2s; pointer-events: none; }
 .karya:hover .bingkai::after { opacity: 1; }
-.karya img { width: 100%; height: 100%; object-fit: cover; }
+.karya img { display: block; width: 100%; height: auto; min-height: 80px; object-fit: contain; }
 .karya .keterangan { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 6px 0; }
 .karya .keterangan b { font-family: var(--judul); font-size: 24px; line-height: 1.15; min-width: 0; }
 .karya .keterangan span { flex: none; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--garis); color: var(--redup); }
@@ -212,7 +217,7 @@ section, #experience { scroll-margin-top: 90px; }
 }
 @media (max-width: 720px) {
   .bagian { padding: 88px 0; }
-  .kisi { grid-template-columns: 1fr; gap: 22px; }
+  .kisi { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .karya.geser { margin-top: 0; }
   .karya .keterangan b { font-size: 20px; }
   .kartu-layanan { grid-template-columns: 1fr; gap: 10px; min-height: 240px; top: calc(84px + min(var(--n), 8) * 14px); align-content: center; }

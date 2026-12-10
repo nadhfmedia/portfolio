@@ -108,13 +108,16 @@ section { scroll-margin-top: 90px; position: relative; }
 .saring button[aria-pressed="true"] { background: var(--teks); border-color: var(--teks); color: var(--latar); font-weight: 600; }
 .rel { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 24px 24px; margin: 0 -24px; scrollbar-width: thin; scrollbar-color: #ffffff33 transparent; outline: none; }
 .rel:focus-visible { box-shadow: inset 0 0 0 2px #c084fc66; border-radius: 24px; }
-.karya { flex: 0 0 min(340px, 78vw); scroll-snap-align: start; margin: 0; padding: 10px; display: block; transition: transform .25s; }
+/* Rel bertinggi tetap: lebar tiap kartu mengikuti proporsi asli gambar, jadi karya
+   tampil utuh. Gambar yang terlalu lebar untuk layar diperkecil (contain), tidak dipotong. */
+.karya { flex: 0 0 auto; max-width: min(680px, 86vw); scroll-snap-align: start; margin: 0; padding: 10px; display: block; transition: transform .25s; }
 .karya:hover { transform: translateY(-6px); }
 .karya:focus-visible { outline: 2px solid #f0abfc; outline-offset: 3px; }
-.karya .bingkai { position: relative; display: block; border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 5; background: #ffffff0a; }
-.karya img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+.karya .bingkai { position: relative; display: block; min-width: 160px; border-radius: 16px; overflow: hidden; background: #ffffff0a; }
+.karya img { display: block; height: var(--rel-tinggi, 400px); width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; transition: transform .6s; }
 .karya:hover img { transform: scale(1.05); }
-.karya .keterangan { padding: 14px 8px 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+/* width 0 + min-width 100%: keterangan tidak ikut melebarkan kartu, lebar kartu = lebar gambar. */
+.karya .keterangan { width: 0; min-width: 100%; box-sizing: border-box; padding: 14px 8px 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .karya .keterangan b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .karya .keterangan span { flex: none; font-size: 12px; color: var(--redup); border: 1px solid var(--tepi); padding: 3px 10px; border-radius: 999px; }
 .putar { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #140f33b3; border: 1px solid var(--tepi); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #f0abfc; }
@@ -223,11 +226,12 @@ section { scroll-margin-top: 90px; position: relative; }
 @media (max-width: 720px) {
   .bagian { padding: 80px 0; }
   .bagian-karya { padding-top: 10px; }
+  .rel { --rel-tinggi: 340px; }
   .bagian-rapat { padding-top: 30px; }
 }
 @media (max-width: 560px) {
   .wadah { padding: 0 16px; }
-  .rel { padding: 6px 16px 20px; margin: 0 -16px; }
+  .rel { padding: 6px 16px 20px; margin: 0 -16px; --rel-tinggi: 290px; }
   .layanan { grid-template-columns: 1fr; }
   .data { grid-template-columns: 1fr; }
   .tentang-isi { padding: 22px; }

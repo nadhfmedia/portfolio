@@ -34,6 +34,7 @@ import { ambilDashboard } from './src/dashboard.js';
 import { tanggalIndonesia, sekarangUntukDb } from './src/tanggal.js';
 import { ambilPublik, alamatGambar, alamatVideo, posterVideo, footerHtml, sorot } from './src/publik.js';
 import { pasangKontak, bentukKontak, bacaIsian } from './src/kontak.js';
+import { pasangSeo, bentukSeo, alamatSitus } from './src/seo.js';
 import { pasangGambarSitus } from './src/gambar-situs.js';
 import { pasangDataDiri } from './src/data-diri.js';
 import { mintaResetSandi, periksaToken, prosesResetSandi, PANJANG_MINIMAL } from './src/lupa-sandi.js';
@@ -250,6 +251,9 @@ app.use('/uploads', express.static(FOLDER_UNGGAH, { maxAge: '1y' }));
 // Halaman publik
 // ---------------------------------------------------------------
 
+// robots.txt, sitemap.xml, dan tanda noindex untuk panel admin.
+pasangSeo(app);
+
 // Situs portofolio. Tidak butuh login: ini halaman yang dilihat
 // pengunjung. Seluruh isinya dibaca dari database saat diminta.
 app.get('/', async (req, res, next) => {
@@ -282,10 +286,12 @@ app.get('/', async (req, res, next) => {
   // dipilih.
   if (tema.pratinjau) res.set('Cache-Control', 'no-store');
 
+  const situs = bentukSitus(data);
   const isi = {
     ...data,
     tema: { ...infoTema(tema.kunci), pratinjau: tema.pratinjau },
-    situs: bentukSitus(data),
+    situs,
+    seo: bentukSeo(data.teks, situs, alamatSitus(req)),
     aset: asetTema,
     polos,
     alamatGambar,

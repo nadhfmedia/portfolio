@@ -1,0 +1,18 @@
+<%# Tag untuk Google dan aplikasi pembagi tautan. Dipakai tema klasik
+    dan semua tema baru. Isinya disusun di src/seo.js. %>
+  <title><%= seo.judul %></title>
+  <meta name="description" content="<%= seo.deskripsi %>">
+  <% if (tema.pratinjau) { %><meta name="robots" content="noindex"><% } %>
+  <link rel="canonical" href="<%= seo.kanonik %>">
+  <% if (seo.verifikasi) { %><meta name="google-site-verification" content="<%= seo.verifikasi %>"><% } %>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="<%= seo.namaSitus %>">
+  <meta property="og:title" content="<%= seo.judul %>">
+  <meta property="og:description" content="<%= seo.deskripsi %>">
+  <meta property="og:url" content="<%= seo.kanonik %>">
+  <% if (seo.gambar) { %><meta property="og:image" content="<%= seo.gambar %>"><% } %>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= seo.judul %>">
+  <meta name="twitter:description" content="<%= seo.deskripsi %>">
+  <% if (seo.gambar) { %><meta name="twitter:image" content="<%= seo.gambar %>"><% } %>
+  <script type="application/ld+json"><%- seo.jsonLd %></script>

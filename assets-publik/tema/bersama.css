@@ -462,6 +462,12 @@ body.lampu-terbuka {
   .menu-menutup [data-menu] {
     animation: menu-tutup 0.22s ease-in forwards;
   }
+  /* Saat menutup, tautan ikut memudar bersama panel. Tanpa ini animasi
+     masuknya terulang (bersama.js sempat melepas .menu-terbuka untuk
+     mengukur tinggi header), jadi tautan berkedip hilang lalu muncul. */
+  .menu-menutup [data-menu] a {
+    animation: none;
+  }
   .ikon-ganti {
     animation: ikon-ganti 0.38s cubic-bezier(0.2, 0.8, 0.2, 1.3);
   }

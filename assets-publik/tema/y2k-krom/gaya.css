@@ -161,7 +161,9 @@ main, .kaki { position: relative; z-index: 1; }
 .bohlam i:nth-child(2) { --c: #ffc94d; }
 .bohlam i:nth-child(3) { --c: #4ade80; }
 .layar { position: relative; display: block; width: 100%; aspect-ratio: 4 / 4.6; border-radius: 24px; overflow: hidden; background: #cfd7e4; box-shadow: inset 0 0 0 1px rgba(13, 24, 56, .2), 0 2px 0 #fff; }
-.layar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity .8s ease, transform 1.6s ease; }
+/* Layar berukuran tetap: karya tampil utuh (contain), masuk dari sedikit
+   lebih kecil supaya tepinya tidak pernah terpotong. */
+.layar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transform: scale(.96); transition: opacity .8s ease, transform 1.6s ease; }
 .layar img.aktif { opacity: 1; transform: none; }
 .layar-kaca { position: absolute; inset: 0; background: linear-gradient(140deg, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, .06) 30%, transparent 31%), repeating-linear-gradient(0deg, rgba(13, 24, 56, .05) 0 1px, transparent 1px 3px); pointer-events: none; }
 .layar:focus-visible { outline: 3px solid var(--aksen); outline-offset: 3px; }
@@ -212,7 +214,10 @@ main, .kaki { position: relative; z-index: 1; }
 .saring button { font: inherit; font-size: 14px; font-weight: 600; padding: 9px 17px; border-radius: 999px; border: 0; background: transparent; color: var(--redup); cursor: pointer; transition: color .15s, background .15s; }
 .saring button:hover { color: var(--teks); background: rgba(255, 255, 255, .8); }
 .saring button[aria-pressed="true"] { position: relative; isolation: isolate; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .25); background: linear-gradient(180deg, color-mix(in srgb, var(--aksen) 62%, #fff), var(--aksen) 55%, color-mix(in srgb, var(--aksen) 80%, #000)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 4px 10px -4px var(--aksen); }
-.kisi-karya { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; }
+/* Masonry: karya tampil utuh, tinggi kasing mengikuti gambar. skrip.js
+   memberi grid-row-end: span N (baris 4px); tanpa JS grid biasa rata atas. */
+.kisi-karya { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; align-items: start; }
+.kisi-karya.masonri { grid-auto-rows: 4px; row-gap: 0; }
 .kartu-holo { display: block; width: 100%; color: inherit; text-align: left; cursor: zoom-in; border-radius: 22px; }
 .kartu-holo:focus-visible { outline: 3px solid var(--aksen); outline-offset: 5px; }
 .kartu-holo.kocok { animation: kocok .55s cubic-bezier(.2,.8,.2,1); }
@@ -223,8 +228,8 @@ main, .kaki { position: relative; z-index: 1; }
 .kasing-atas { padding: 1px 3px 9px; color: var(--redup); }
 .kasing-atas .piksel:first-child { font-size: 10px; }
 .kasing-atas .piksel + .piksel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 7px; border-radius: 5px; color: #0b1f3a; background: color-mix(in srgb, var(--h1) 55%, #fff); box-shadow: inset 0 1px 2px rgba(13, 24, 56, .2); font-size: 10px; }
-.bingkai { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 13px; overflow: hidden; background: #dce3ed; box-shadow: inset 0 0 0 1px rgba(13, 24, 56, .14); isolation: isolate; }
-.bingkai img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+.bingkai { position: relative; display: block; width: 100%; border-radius: 13px; overflow: hidden; background: #dce3ed; box-shadow: inset 0 0 0 1px rgba(13, 24, 56, .14); isolation: isolate; }
+.bingkai img { width: 100%; height: auto; min-height: 60px; object-fit: contain; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
 .kartu-holo:hover .bingkai img { transform: scale(1.05); }
 .foil { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 6%, var(--h1) 24%, var(--h2) 36%, var(--h3) 48%, var(--h4) 60%, var(--h1) 72%, transparent 92%); background-size: 260% 260%; background-position: var(--px) var(--py); mix-blend-mode: color-dodge; opacity: 0; transition: opacity .35s; pointer-events: none; }
 .silau { position: absolute; inset: 0; background: radial-gradient(circle at var(--px) var(--py), rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 45%); mix-blend-mode: soft-light; opacity: 0; transition: opacity .35s; pointer-events: none; }

@@ -3,8 +3,9 @@
 //      ke kiri/kanan) atau dikocok dengan tombol / panah keyboard.
 //      Klik biasa pada kartu teratas membuka popup galeri (bersama.js,
 //      lewat data-lampu). Tumpukan ikut saringan kategori.
-//   2. Kisi karya: efek miring 3D saat kursor bergerak, dan kartu kolom
-//      kanan diturunkan (.geser) menurut karya yang sedang tampil.
+//   2. Kisi karya: masonry 2 kolom (gambar utuh, tinggi asli), efek miring
+//      3D saat kursor bergerak, dan kolom kanan diturunkan (.geser pada
+//      karya tampil kedua, yaitu karya teratas di kolom kanan).
 (function () {
   'use strict';
 
@@ -19,6 +20,33 @@
 
   function tidakTersaring(el) {
     return !el.classList.contains('is-tersaring');
+  }
+
+  // Masonry urut baris untuk kisi karya: kisi berupa grid dengan baris 4px
+  // (.masonri di gaya.css), tiap butir diberi grid-row-end: span N sesuai
+  // tingginya, jadi gambar karya tampil utuh dengan tinggi aslinya.
+  // ResizeObserver menghitung ulang saat gambar selesai dimuat, lebar
+  // layar berubah, atau butir muncul lagi setelah saringan.
+  // Jarak tegak = column-gap kisi. Tanpa ResizeObserver: grid biasa.
+  function masonri(kisi, pilih) {
+    if (!kisi || !('ResizeObserver' in window)) return function () {};
+    var SATUAN = 4;
+    var butir = Array.prototype.slice.call(kisi.querySelectorAll(pilih));
+    kisi.classList.add('masonri');
+    var atur = function (el) {
+      if (el.classList.contains('is-tersaring')) return;
+      var jarak = parseFloat(getComputedStyle(kisi).columnGap) || 0;
+      var g = getComputedStyle(el);
+      var tinggi = el.offsetHeight + (parseFloat(g.marginTop) || 0) + (parseFloat(g.marginBottom) || 0);
+      el.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((tinggi + jarak) / SATUAN));
+    };
+    var semua = function () { butir.forEach(atur); };
+    var ro = new ResizeObserver(function (entri) {
+      entri.forEach(function (e) { atur(e.target); });
+    });
+    butir.forEach(function (el) { ro.observe(el); });
+    document.addEventListener('tema:saring', semua);
+    return semua;
   }
 
   siap(function () {
@@ -143,11 +171,13 @@
 
     var aturGeser = function () {
       karya.filter(tidakTersaring).forEach(function (k, i) {
-        k.classList.toggle('geser', i % 2 === 1);
+        k.classList.toggle('geser', i === 1);
       });
     };
     aturGeser();
     document.addEventListener('tema:saring', aturGeser);
+    // Didaftarkan sesudah aturGeser: margin .geser ikut dihitung.
+    masonri(kisi, '.karya');
 
     if (!hematGerak && window.matchMedia('(hover: hover)').matches) {
       karya.forEach(function (k) {

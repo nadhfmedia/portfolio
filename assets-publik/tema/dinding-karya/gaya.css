@@ -65,7 +65,9 @@ section, [id] { scroll-margin-top: 90px; }
 .kolom { display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; animation: naik 40s linear infinite; }
 .kolom:nth-child(even) { animation-name: turun; animation-duration: 46s; }
 .kolom a { display: block; border-radius: 18px; overflow: hidden; background: var(--permukaan); }
-.kolom img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+/* Gambar utuh dengan tinggi asli. Kedua salinan kolom berisi gambar yang sama,
+   jadi tingginya tetap sama dan geser -50% tetap menyambung. */
+.kolom img { width: 100%; height: auto; min-height: 80px; object-fit: contain; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
 @keyframes naik { to { transform: translateY(-50%); } }
 @keyframes turun { from { transform: translateY(-50%); } to { transform: translateY(0); } }
 /* Dinding bisa diklik (membuka popup); berhenti sejenak saat disorot. */
@@ -106,7 +108,7 @@ section, [id] { scroll-margin-top: 90px; }
 .saring button[aria-pressed="true"] { background: var(--aksen); color: var(--aksen-teks); font-weight: 700; }
 .masonry { columns: 3; column-gap: 16px; }
 .karya { display: block; break-inside: avoid; margin: 0 0 16px; position: relative; isolation: isolate; border-radius: 20px; overflow: hidden; background: var(--permukaan); }
-.karya img { width: 100%; height: auto; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.karya img { width: 100%; height: auto; min-height: 60px; object-fit: contain; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
 .karya::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, color-mix(in srgb, var(--aksen) 70%, #000) 140%); opacity: 0; transition: opacity .35s; }
 .karya:hover img { transform: scale(1.05); }
 .karya:hover::after, .karya:focus-visible::after { opacity: 1; }

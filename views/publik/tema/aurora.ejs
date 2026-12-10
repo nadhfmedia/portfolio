@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('_bersama/kepala') %>
+  <script src="<%= aset('aurora/skrip.js') %>" defer></script>
+</head>
+<body>
+<%- include('_bersama/ikon') %>
+<%
+  // Nomor label bagian: 01, 02, ... (hanya untuk bagian yang tampil).
+  var nomorBagian = 0;
+  function nomor() { nomorBagian += 1; return (nomorBagian < 10 ? '0' : '') + nomorBagian; }
+  function dua(n) { return (n < 10 ? '0' : '') + n; }
+  // Kata bersorot di judul hero diberi lapis aurora kedua (::after memakai
+  // data-kata). Isi sorot() sudah diloloskan, jadi aman dipakai di atribut.
+  var judulHero = sorot(teks.hero_judul).replace(/<span>([^<]*)<\/span>/g, '<span class="kata-aurora" data-kata="$1">$1</span>');
+  var adaPotret = !!situs.gambar.about;
+  var jumlahLayanan = situs.layanan.length;
+%>
+  <%# Hiasan khusus tema: gradasi aurora untuk merek & cakrawala, ikon perbesar. %>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="x-g-merek" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" style="stop-color:var(--aksen)"/>
+        <stop offset=".55" style="stop-color:var(--a2)"/>
+        <stop offset="1" style="stop-color:var(--a3)"/>
+      </linearGradient>
+      <linearGradient id="x-g-rim" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" style="stop-color:var(--aksen);stop-opacity:0"/>
+        <stop offset=".3" style="stop-color:var(--aksen);stop-opacity:.75"/>
+        <stop offset=".62" style="stop-color:var(--a2);stop-opacity:.6"/>
+        <stop offset="1" style="stop-color:var(--a3);stop-opacity:0"/>
+      </linearGradient>
+    </defs>
+    <symbol id="x-perbesar" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+    <symbol id="x-panah" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  </svg>
+
+  <%# Langit malam: kanvas aurora beresolusi rendah + bintang (digambar skrip.js) %>
+  <div class="langit" aria-hidden="true">
+    <canvas id="aurora"></canvas>
+    <div class="bintang"></div>
+  </div>
+
+  <header class="kepala">
+    <div class="wadah">
+      <a href="#beranda" class="merek" aria-label="Back to top">
+        <% if (situs.gambar.logo) { %><img src="<%= situs.gambar.logo %>" alt="<%= situs.nama %>"><% } else { %>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="rgba(196,218,255,.22)"/><path d="M5 21C9 12 14 22 18 14S25 10 27 13" fill="none" stroke="url(#x-g-merek)" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <%= situs.nama %><% } %>
+      </a>
+      <nav class="nav" id="nav" data-menu aria-label="Main">
+        <% situs.menu.forEach(function (m) { %><a href="<%= m.tautan %>"><%= m.label %></a><% }); %>
+      </nav>
+      <a href="#contact" class="tombol tombol-aksen kepala-tombol">Let's talk</a>
+      <button type="button" class="menu-hp" data-menu-tombol aria-controls="nav" aria-label="Open menu"><svg class="ikon"><use href="#i-menu"></use></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== HERO ===================== -->
+    <section class="hero" id="beranda">
+      <div class="kelip" aria-hidden="true">
+        <i style="left:8%;top:22%;--d:3.6s;--t:-1s"></i>
+        <i style="left:23%;top:12%;--d:5s;--t:-2.4s"></i>
+        <i style="left:41%;top:30%;--d:4.2s"></i>
+        <i style="left:57%;top:9%;--d:3.2s;--t:-.6s"></i>
+        <i style="left:66%;top:42%;--d:5.4s;--t:-3s"></i>
+        <i style="left:79%;top:16%;--d:4.6s;--t:-1.8s"></i>
+        <i style="left:92%;top:34%;--d:3.9s;--t:-2s"></i>
+        <i style="left:14%;top:64%;--d:4.8s;--t:-.4s"></i>
+        <i style="left:49%;top:78%;--d:5.2s;--t:-3.6s"></i>
+        <i style="left:88%;top:72%;--d:4.1s;--t:-1.2s"></i>
+      </div>
+      <div class="wadah hero-kisi<%= adaPotret ? '' : ' tanpa-potret' %>">
+        <div class="hero-teks">
+          <p class="hero-label muncul" style="--i:0"><span class="titik" aria-hidden="true"></span><%= situs.karya.length %>+ works<% if (situs.kota) { %> · <%= situs.kota %><% } %></p>
+          <h1 class="muncul" style="--i:1"><%- judulHero %></h1>
+          <% if (teks.hero_subjudul) { %><p class="hero-sub muncul" style="--i:2"><%= teks.hero_subjudul %></p><% } %>
+          <div class="baris-tombol muncul" style="--i:3">
+            <a href="#portfolio" class="tombol tombol-aksen"><%= teks.hero_tombol_teks || 'See my work' %> <svg class="ikon" aria-hidden="true"><use href="#x-panah"></use></svg></a>
+            <% if (situs.urlWa) { %><a href="<%= situs.urlWa %>" target="_blank" rel="noopener" class="tombol tombol-kaca">Chat on WhatsApp</a><% } %>
+          </div>
+          <% if (situs.layanan.length) { %>
+          <ul class="hero-daftar muncul" style="--i:4" aria-label="What I make">
+            <% situs.layanan.forEach(function (l) { %><li><%= l.judul %></li><% }); %>
+          </ul>
+          <% } %>
+        </div>
+        <% if (adaPotret) { %>
+        <figure class="potret kaca kilau muncul" style="--i:2">
+          <div class="potret-foto">
+            <img src="<%= situs.gambar.about %>" alt="<%= situs.nama %>" fetchpriority="high">
+            <span class="bidik" aria-hidden="true"></span>
+            <span class="rekam" aria-hidden="true">NIGHT MODE</span>
+          </div>
+          <figcaption><b><%= situs.nama %></b><span aria-hidden="true">f/2.8 · 15s · ISO 3200</span></figcaption>
+        </figure>
+        <% } %>
+      </div>
+      <a href="#portfolio" class="gulir" aria-label="Scroll to portfolio"><span aria-hidden="true"></span>Scroll</a>
+    </section>
+
+    <!-- ===================== KARYA ===================== -->
+    <section class="bagian bagian-awal" id="portfolio">
+      <div class="wadah">
+        <div class="judul-bagian muncul">
+          <div>
+            <p class="label"><b><%= nomor() %></b> <%= teks.bagian_portfolio_judul %></p>
+            <h2><%- sorot(teks.bagian_portfolio_subjudul) %></h2>
+          </div>
+          <% if (teks.bagian_portfolio_teks) { %><p class="pengantar"><%= teks.bagian_portfolio_teks %></p><% } %>
+        </div>
+        <% if (situs.kategori.length > 1) { %>
+        <div class="saring muncul" role="group" aria-label="Filter work">
+          <button type="button" data-saring="*">All</button>
+          <% situs.kategori.forEach(function (k) { %><button type="button" data-saring="<%= k.kelas %>"><%= k.nama %></button><% }); %>
+        </div>
+        <% } %>
+        <div class="galeri">
+          <% situs.karya.forEach(function (k, i) { %>
+          <a class="karya kaca kilau muncul" href="<%= k.penuh %>" data-lampu="<%= i %>" data-kelas="<%= k.kelas %>" style="--sudut:<%= 135 + (i % 4) * 14 %>deg">
+            <span class="karya-bingkai">
+              <img src="<%= k.sampul %>" alt="<%= k.judul %>" loading="lazy" decoding="async">
+              <span class="pantul" aria-hidden="true"></span>
+              <span class="pendar" aria-hidden="true"></span>
+              <% if (k.video) { %><span class="putar" aria-hidden="true"><svg class="ikon"><use href="#i-main"></use></svg></span><% } %>
+              <span class="buka-ikon" aria-hidden="true"><svg class="ikon"><use href="#x-perbesar"></use></svg></span>
+            </span>
+            <span class="karya-teks">
+              <span class="karya-judul"><%= k.judul %></span>
+              <% if (k.subjudul || k.kategori) { %><span class="karya-jenis"><%= k.subjudul || k.kategori %></span><% } %>
+            </span>
+          </a>
+          <% }); %>
+        </div>
+        <% if (situs.tombolLagi.tautan) { %>
+        <div class="lainnya muncul"><a class="tombol tombol-kaca" href="<%= situs.tombolLagi.tautan %>" target="_blank" rel="noopener"><%= situs.tombolLagi.teks || 'See more work' %> <svg class="ikon" aria-hidden="true"><use href="#x-panah"></use></svg></a></div>
+        <% } %>
+      </div>
+    </section>
+
+    <!-- ===================== LAYANAN ===================== -->
+    <% if (jumlahLayanan) { %>
+    <section class="bagian" id="services">
+      <div class="wadah">
+        <div class="judul-bagian muncul">
+          <div>
+            <p class="label"><b><%= nomor() %></b> <%= teks.bagian_services_judul %></p>
+            <h2><%- sorot(teks.bagian_services_subjudul) %></h2>
+          </div>
+          <% if (teks.bagian_services_teks) { %><p class="pengantar"><%= teks.bagian_services_teks %></p><% } %>
+        </div>
+        <ul class="layanan-kisi">
+          <% situs.layanan.forEach(function (l, i) { %>
+          <li class="layanan-kartu kaca kilau muncul" style="--i:<%= i % 3 %>">
+            <div class="layanan-atas"><span class="suar" aria-hidden="true"><i class="<%= l.ikon %>"></i></span><span class="layanan-no"><%= dua(i + 1) %> / <%= dua(jumlahLayanan) %></span></div>
+            <h3><%= l.judul %></h3>
+            <% if (l.deskripsi) { %><p><%= l.deskripsi %></p><% } %>
+            <span class="garis-bawah" aria-hidden="true"></span>
+          </li>
+          <% }); %>
+        </ul>
+      </div>
+    </section>
+    <% } %>
+
+    <!-- ===================== TENTANG ===================== -->
+    <section class="bagian" id="about">
+      <div class="wadah">
+        <div class="judul-bagian muncul">
+          <div>
+            <p class="label"><b><%= nomor() %></b> <%= teks.bagian_about_judul %></p>
+            <h2><%- sorot(teks.bagian_about_subjudul) %></h2>
+          </div>
+          <% if (teks.bagian_about_teks) { %><p class="pengantar"><%= teks.bagian_about_teks %></p><% } %>
+        </div>
+        <div class="tentang-kisi<%= situs.logo.length ? '' : ' tanpa-alat' %>">
+          <div class="tentang-teks muncul">
+            <% if (adaPotret) { %>
+            <div class="profil-kartu kaca kilau">
+              <img src="<%= situs.gambar.about %>" alt="<%= situs.nama %>" loading="lazy" decoding="async">
+              <div><b><%= situs.nama %></b><% if (situs.kota) { %><span><svg class="ikon" aria-hidden="true"><use href="#i-pin"></use></svg><%= situs.kota %></span><% } %></div>
+            </div>
+            <% } %>
+            <% if (teks.profil_teks) { %><p class="profil"><%= teks.profil_teks %></p><% } %>
+            <% if (situs.dataDiri.length) { %>
+            <dl class="data-diri">
+              <% situs.dataDiri.forEach(function (d, i) {
+                   var panjang = d.jenis === 'email' || d.jenis === 'telepon';
+                   var terakhirGanjil = i === situs.dataDiri.length - 1 && situs.dataDiri.length % 2 === 1; %>
+              <div class="kaca<%= panjang ? ' hp-lebar' : '' %><%= terakhirGanjil ? ' lebar' : '' %>"><dt><%= d.label %></dt><dd><%
+                if (d.jenis === 'email') { %><a href="mailto:<%= d.nilai %>"><%= d.nilai %></a><%
+                } else if (d.jenis === 'telepon') { %><a href="tel:<%= String(d.nilai).replace(/[^0-9+]/g, '') %>"><%= d.nilai %></a><%
+                } else { %><%= d.nilai %><% } %></dd></div>
+              <% }); %>
+            </dl>
+            <% } %>
+          </div>
+          <% if (situs.logo.length) { %>
+          <div class="panel kaca buram kilau muncul" style="--i:1">
+            <h3>Toolbox</h3>
+            <p class="panel-ket">Tools I work with · <%= dua(situs.logo.length) %></p>
+            <ul class="ahli-daftar">
+              <% situs.logo.forEach(function (l, i) { %>
+              <li class="ahli" style="--i:<%= i %>"><img src="<%= l.url %>" alt="" loading="lazy" decoding="async"><div><div class="ahli-atas"><span><%= l.nama %></span><b aria-hidden="true"><%= dua(i + 1) %></b></div><div class="ahli-jalur" aria-hidden="true"><span class="ahli-isi"></span><span class="ahli-titik"></span></div></div></li>
+              <% }); %>
+            </ul>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PENGALAMAN ===================== -->
+    <% if (situs.pengalaman.length) { %>
+    <section class="bagian" id="experience">
+      <div class="wadah">
+        <div class="judul-bagian muncul">
+          <div>
+            <p class="label"><b><%= nomor() %></b> <%= teks.bagian_pengalaman_judul %></p>
+            <h2><%- sorot(teks.bagian_pengalaman_subjudul) %></h2>
+          </div>
+          <% if (teks.bagian_pengalaman_teks) { %><p class="pengantar"><%= teks.bagian_pengalaman_teks %></p><% } %>
+        </div>
+        <div class="jejak-wadah">
+          <span class="jejak-pendar" aria-hidden="true"></span>
+          <span class="jejak-garis" aria-hidden="true"><span class="komet"></span></span>
+          <ol class="jejak">
+            <% situs.pengalaman.forEach(function (p, i) { %>
+            <li class="muncul" style="--i:<%= i % 3 %>">
+              <p class="masa"><%= p.mulai %> – <%= p.selesai %><% if (p.masihJalan) { %> <small>Current</small><% } %></p>
+              <div class="jejak-isi kaca kilau">
+                <h3><%= p.posisi %></h3>
+                <p class="tempat"><%= p.perusahaan %><% if (p.lokasi) { %> · <%= p.lokasi %><% } %></p>
+                <% if (p.deskripsi) { %><p><%= p.deskripsi %></p><% } %>
+              </div>
+            </li>
+            <% }); %>
+          </ol>
+        </div>
+      </div>
+    </section>
+    <% } %>
+
+    <!-- ===================== KONTAK ===================== -->
+    <section class="bagian" id="contact">
+      <div class="wadah">
+        <div class="judul-bagian muncul">
+          <div>
+            <p class="label"><b><%= nomor() %></b> <%= teks.bagian_contact_judul %></p>
+            <h2><%- sorot(teks.bagian_contact_subjudul) %></h2>
+          </div>
+          <% if (teks.bagian_contact_teks) { %><p class="pengantar"><%= teks.bagian_contact_teks %></p><% } %>
+        </div>
+        <div class="kontak-kisi">
+          <ul class="kanal muncul">
+            <% if (situs.urlWa) { %>
+            <li><a class="kaca kilau" href="<%= situs.urlWa %>" target="_blank" rel="noopener"><span class="suar" aria-hidden="true"><svg class="ikon"><use href="#i-wa"></use></svg></span><span><small><%= teks.kontak_label_telepon || 'Phone / WhatsApp' %></small><b><%= situs.telepon || 'WhatsApp' %></b></span></a></li>
+            <% } else if (situs.telepon) { %>
+            <li><a class="kaca kilau" href="tel:<%= String(situs.telepon).replace(/[^0-9+]/g, '') %>"><span class="suar" aria-hidden="true"><svg class="ikon"><use href="#i-telepon"></use></svg></span><span><small><%= teks.kontak_label_telepon || 'Phone' %></small><b><%= situs.telepon %></b></span></a></li>
+            <% } %>
+            <% if (situs.email) { %>
+            <li><a class="kaca kilau" href="mailto:<%= situs.email %>"><span class="suar" aria-hidden="true"><svg class="ikon"><use href="#i-surat"></use></svg></span><span><small><%= teks.kontak_label_email || 'Email' %></small><b><%= situs.email %></b></span></a></li>
+            <% } %>
+            <% if (situs.urlIg) { %>
+            <li><a class="kaca kilau" href="<%= situs.urlIg %>" target="_blank" rel="noopener"><span class="suar" aria-hidden="true"><svg class="ikon"><use href="#i-ig"></use></svg></span><span><small>Instagram</small><b><%= situs.labelIg %></b></span></a></li>
+            <% } %>
+            <% if (situs.alamat) { %>
+            <li><div class="kanal-baris kaca"><span class="suar" aria-hidden="true"><svg class="ikon"><use href="#i-pin"></use></svg></span><span><small><%= teks.kontak_label_alamat || 'Address' %></small><b><%= situs.alamat %></b></span></div></li>
+            <% } %>
+          </ul>
+          <div class="panel kaca buram kilau muncul" style="--i:1">
+            <h3>Send a message</h3>
+            <p class="panel-ket">Transmission open</p>
+            <%- include('_bersama/form-kontak') %>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="kaki">
+    <%# Cakrawala: punggung gunung dengan pinggiran yang tersinari aurora %>
+    <svg class="punggung" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 240V150L60 138L130 104L175 84L205 96L260 58L300 78L345 68L420 110L470 100L540 132L600 118L660 90L700 72L735 46L770 66L820 60L880 98L940 120L1010 104L1060 80L1100 88L1150 54L1190 72L1250 108L1320 122L1390 112L1440 126V240Z" fill="#0a1124"/>
+      <path d="M0 150L60 138L130 104L175 84L205 96L260 58L300 78L345 68L420 110L470 100L540 132L600 118L660 90L700 72L735 46L770 66L820 60L880 98L940 120L1010 104L1060 80L1100 88L1150 54L1190 72L1250 108L1320 122L1390 112L1440 126" fill="none" stroke="url(#x-g-rim)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+      <path d="M0 240V196L80 182L150 190L240 158L300 172L380 148L450 176L560 190L640 170L720 182L820 154L900 168L980 192L1090 176L1180 158L1260 178L1350 166L1440 180V240Z" fill="#04060c"/>
+    </svg>
+    <div class="kaki-dasar">
+      <div class="wadah kaki-isi">
+        <a href="#beranda" class="merek" aria-label="Back to top">
+          <% if (situs.gambar.logo) { %><img src="<%= situs.gambar.logo %>" alt="<%= situs.nama %>" loading="lazy"><% } else { %>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="none" stroke="rgba(196,218,255,.22)"/><path d="M5 21C9 12 14 22 18 14S25 10 27 13" fill="none" stroke="url(#x-g-merek)" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <%= situs.nama %><% } %>
+        </a>
+        <span class="hak"><%- footerHtml %></span>
+        <% if (situs.sosial.length) { %>
+        <div class="sosial">
+          <% situs.sosial.forEach(function (s) { %><a href="<%= s.url %>" target="_blank" rel="noopener"><%= s.nama %></a><% }); %>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </footer>
+
+<%- include('_bersama/akhir') %>
+</body>
+</html>

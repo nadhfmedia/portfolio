@@ -1,8 +1,7 @@
 // Perilaku khusus tema Mosaik Bento:
 //   1. Petak "Featured work" di hero berganti gambar tiap beberapa detik.
-//   2. Ukuran petak mosaik karya (besar/tinggi/lebar) disusun ulang
-//      menurut karya yang sedang tampil (setelah disaring) dan jumlah
-//      kolom saat ini, lalu ujung kisi ditambal supaya tidak berlubang.
+//   2. Kisi karya masonry: gambar utuh dengan tinggi asli; karya
+//      landscape selebar dua kolom. Ikut saringan (tema:saring).
 // Saring, popup galeri, menu, dan efek muncul ditangani bersama.js.
 (function () {
   'use strict';
@@ -12,6 +11,33 @@
   function siap(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
     else fn();
+  }
+
+  // Masonry urut baris untuk kisi karya: kisi berupa grid dengan baris 4px
+  // (.masonri di gaya.css), tiap butir diberi grid-row-end: span N sesuai
+  // tingginya, jadi gambar karya tampil utuh dengan tinggi aslinya.
+  // ResizeObserver menghitung ulang saat gambar selesai dimuat, lebar
+  // layar berubah, atau butir muncul lagi setelah saringan.
+  // Jarak tegak = column-gap kisi. Tanpa ResizeObserver: grid biasa.
+  function masonri(kisi, pilih) {
+    if (!kisi || !('ResizeObserver' in window)) return function () {};
+    var SATUAN = 4;
+    var butir = Array.prototype.slice.call(kisi.querySelectorAll(pilih));
+    kisi.classList.add('masonri');
+    var atur = function (el) {
+      if (el.classList.contains('is-tersaring')) return;
+      var jarak = parseFloat(getComputedStyle(kisi).columnGap) || 0;
+      var g = getComputedStyle(el);
+      var tinggi = el.offsetHeight + (parseFloat(g.marginTop) || 0) + (parseFloat(g.marginBottom) || 0);
+      el.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((tinggi + jarak) / SATUAN));
+    };
+    var semua = function () { butir.forEach(atur); };
+    var ro = new ResizeObserver(function (entri) {
+      entri.forEach(function (e) { atur(e.target); });
+    });
+    butir.forEach(function (el) { ro.observe(el); });
+    document.addEventListener('tema:saring', semua);
+    return semua;
   }
 
   siap(function () {
@@ -43,96 +69,25 @@
     }
 
     // ---------- Mosaik karya ----------
+    // Gambar karya tampil utuh (tinggi asli) dalam kisi masonry. Supaya
+    // tetap terasa 'bento', karya berformat lebar (landscape) dibuat
+    // selebar dua kolom setelah gambarnya dimuat.
     var mosaik = document.querySelector('[data-mosaik]');
     if (!mosaik) return;
 
-    var POLA = ['tinggi', 'besar', '', '', 'lebar', '', 'besar', '', 'tinggi', '', '', '', ''];
-    var UKURAN = { '': [1, 1], tinggi: [1, 2], lebar: [2, 1], besar: [2, 2] };
-    var PILIHAN = ['', 'lebar', 'tinggi', 'besar'];
-    var semua = Array.prototype.slice.call(mosaik.querySelectorAll('.karya'));
-
-    function jumlahKolom() {
-      var kol = getComputedStyle(mosaik).gridTemplateColumns.split(' ').filter(Boolean).length;
-      return kol || 4;
-    }
-
-    // Tiru penempatan "grid-auto-flow: dense": tiap petak masuk ke celah
-    // pertama yang muat, dihitung dari kiri atas. Hasilnya jumlah sel
-    // kosong di dalam kisi (termasuk baris terakhir).
-    function hitungLubang(daftar, kol) {
-      var isi = [];
-      var tinggiKisi = 0;
-      function bebas(r, c, w, h) {
-        for (var y = r; y < r + h; y++) {
-          for (var x = c; x < c + w; x++) {
-            if (x >= kol || (isi[y] && isi[y][x])) return false;
-          }
+    var RASIO_LEBAR = 1.25;
+    Array.prototype.slice.call(mosaik.querySelectorAll('.karya')).forEach(function (el) {
+      var img = el.querySelector('img');
+      if (!img) return;
+      var cek = function () {
+        if (img.naturalWidth && img.naturalHeight) {
+          el.classList.toggle('lebar', img.naturalWidth / img.naturalHeight >= RASIO_LEBAR);
         }
-        return true;
-      }
-      daftar.forEach(function (u) {
-        var w = Math.min(UKURAN[u][0], kol);
-        var h = UKURAN[u][1];
-        for (var r = 0; ; r++) {
-          for (var c = 0; c <= kol - w; c++) {
-            if (bebas(r, c, w, h)) {
-              for (var y = r; y < r + h; y++) {
-                isi[y] = isi[y] || [];
-                for (var x = c; x < c + w; x++) isi[y][x] = true;
-              }
-              tinggiKisi = Math.max(tinggiKisi, r + h);
-              return;
-            }
-          }
-        }
-      });
-      var kosong = 0;
-      for (var y = 0; y < tinggiKisi; y++) {
-        for (var x = 0; x < kol; x++) if (!(isi[y] && isi[y][x])) kosong++;
-      }
-      return kosong;
-    }
-
-    // Ubah ukuran beberapa petak terakhir sampai kisi rata.
-    function rapikan(daftar, kol) {
-      var terbaik = hitungLubang(daftar, kol);
-      for (var ulang = 0; ulang < 2 && terbaik > 0; ulang++) {
-        for (var i = daftar.length - 1; i >= Math.max(0, daftar.length - 8) && terbaik > 0; i--) {
-          var asal = daftar[i];
-          for (var p = 0; p < PILIHAN.length; p++) {
-            if (PILIHAN[p] === asal) continue;
-            daftar[i] = PILIHAN[p];
-            var l = hitungLubang(daftar, kol);
-            if (l < terbaik) { terbaik = l; break; }
-            daftar[i] = asal;
-          }
-        }
-      }
-      return daftar;
-    }
-
-    var kolomTerakhir = 0;
-    function susun() {
-      var kol = jumlahKolom();
-      kolomTerakhir = kol;
-      var tampil = semua.filter(function (el) { return !el.classList.contains('is-tersaring'); });
-      var ukuran = tampil.map(function (el, i) { return POLA[i % POLA.length]; });
-      rapikan(ukuran, kol);
-      tampil.forEach(function (el, i) {
-        el.classList.remove('besar', 'tinggi', 'lebar');
-        if (ukuran[i]) el.classList.add(ukuran[i]);
-      });
-    }
-
-    susun();
-    document.addEventListener('tema:saring', susun);
-
-    var tunda = null;
-    window.addEventListener('resize', function () {
-      clearTimeout(tunda);
-      tunda = setTimeout(function () {
-        if (jumlahKolom() !== kolomTerakhir) susun();
-      }, 150);
+      };
+      if (img.complete) cek();
+      img.addEventListener('load', cek);
     });
+
+    masonri(mosaik, '.karya');
   });
 })();

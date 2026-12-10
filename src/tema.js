@@ -22,7 +22,7 @@ export const TEMA_BAWAAN = 'klasik';
 // Naikkan setiap kali CSS/JS tema diubah. Berkas di /assets-publik
 // disimpan peramban setahun penuh (lihat vercel.json), jadi tanpa
 // penanda versi pengunjung lama tetap melihat gaya yang usang.
-export const VERSI_ASET_TEMA = '5';
+export const VERSI_ASET_TEMA = '6';
 
 // Urutan di sini adalah urutan kartu di halaman admin.
 // warna: tiga warna contoh untuk kartu di panel (latar, aksen, teks).
@@ -86,6 +86,36 @@ export const DAFTAR_TEMA = [
     nama: 'Y2K Krom',
     keterangan: 'Krom mengilap, huruf piksel, dan warna era 2000-an.',
     warna: ['#eaeff6', '#2563eb', '#8fd8ff'],
+  },
+  {
+    kunci: 'aurora',
+    nama: 'Aurora',
+    keterangan: 'Langit malam dengan pita aurora yang bergerak pelan dan panel kaca berasap.',
+    warna: ['#05070f', '#3ef2c0', '#e9eef8'],
+  },
+  {
+    kunci: 'senja',
+    nama: 'Senja',
+    keterangan: 'Gradasi senja berbutir yang berubah jadi malam saat digulir, dengan kaca berbentuk kapsul.',
+    warna: ['#140812', '#ff7a3d', '#fff4ec'],
+  },
+  {
+    kunci: 'kaca-cair',
+    nama: 'Kaca Cair',
+    keterangan: 'Kaca tebal yang berkilau di atas bola-bola warna neon, dengan menu dok melayang.',
+    warna: ['#07080c', '#4de1ff', '#eef3f9'],
+  },
+  {
+    kunci: 'noir',
+    nama: 'Noir',
+    keterangan: 'Hitam pekat ala produk teknologi premium; gradasi hanya muncul sebagai cahaya.',
+    warna: ['#050506', '#c6ff3d', '#ededef'],
+  },
+  {
+    kunci: 'kamar-gelap',
+    nama: 'Kamar Gelap',
+    keterangan: 'Ruang cuci foto berlampu merah, jemuran cetakan, dan karya di lembar kontak.',
+    warna: ['#0b0707', '#ffd23f', '#f4ede6'],
   },
 ];
 

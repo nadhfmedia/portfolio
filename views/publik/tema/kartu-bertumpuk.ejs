@@ -92,7 +92,7 @@
         </div>
         <div class="kisi" data-kisi>
           <% situs.karya.forEach(function (k, i) { %>
-          <a class="karya<%= i % 2 ? ' geser' : '' %>" href="<%= k.penuh %>" data-lampu="<%= i %>" data-kelas="<%= k.kelas %>">
+          <a class="karya<%= i === 1 ? ' geser' : '' %>" href="<%= k.penuh %>" data-lampu="<%= i %>" data-kelas="<%= k.kelas %>">
             <span class="bingkai">
               <img src="<%= k.sampul %>" alt="<%= k.judul %>" loading="lazy" decoding="async">
               <% if (k.video) { %><span class="putar" aria-hidden="true"><svg class="ikon"><use href="#i-main"></use></svg></span><% } %>

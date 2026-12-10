@@ -78,7 +78,8 @@ main, .kaki { position: relative; z-index: 1; }
 .miring { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-15deg); }
 /* Posisi awal dihitung di server (--a), lalu diambil alih skrip.js. */
 .orbit-kartu { position: absolute; left: 50%; top: calc(50% + var(--turun)); width: var(--kartu-l); height: var(--kartu-t); margin: calc(var(--kartu-t) / -2) 0 0 calc(var(--kartu-l) / -2); border-radius: 18px; overflow: hidden; border: 1px solid #ffffff22; background: var(--permukaan); box-shadow: 0 30px 50px -20px #000; will-change: transform, opacity; transform: rotateY(var(--a, 0deg)) translateZ(var(--jari)); -webkit-user-drag: none; }
-.orbit-kartu img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+/* Kartu orbit berukuran tetap: karya tampil utuh (contain), sisa ruang berlatar kartu. */
+.orbit-kartu img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
 .orbit-kartu::after { content: ""; position: absolute; inset: 0; background: linear-gradient(140deg, #ffffff30, transparent 40%); }
 .orbit-kartu:focus-visible { outline: 2px solid var(--aksen); outline-offset: 3px; }
 .hero-judul { position: absolute; left: 50%; top: calc(50% + var(--naik)); width: max-content; max-width: min(calc(100vw - 32px), 1100px); transform: translate(-50%, -50%) rotateX(15deg); text-align: center; pointer-events: none; }
@@ -116,7 +117,9 @@ main, .kaki { position: relative; z-index: 1; }
 /* Tanpa skrip: deretan biasa yang bisa digeser menyamping. */
 .pita { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px; scroll-snap-type: x mandatory; }
 .karya { position: relative; flex: none; display: block; width: 340px; max-width: 80vw; aspect-ratio: 4 / 5; margin: 0; border-radius: 24px; overflow: hidden; border: 1px solid var(--garis); background: var(--permukaan); scroll-snap-align: center; }
-.karya img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+/* Kartu coverflow berukuran tetap (sama besar supaya efek 3D rapi): karya
+   tampil utuh (contain) di atas latar kartu, tidak dipotong. */
+.karya img { width: 100%; height: 100%; padding: 10px; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
 .putar { position: absolute; top: 16px; right: 16px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--aksen); color: var(--aksen-teks); box-shadow: 0 5px 0 var(--tebal); }
 .putar .ikon { fill: currentColor; stroke: none; width: 18px; height: 18px; margin-left: 3px; }
 
